@@ -1,0 +1,96 @@
+name: Build private Smoke Less beta
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Optional completed EAS Preview build ID for the current #184 commit
+        type: string
+      release_notes:
+        description: Notes for the beta build
+        type: string
+        required: true
+      confirm:
+        description: Build (uses EAS quota unless reusing a build) and activate the private beta APK
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: smoke-less-private-beta
+  cancel-in-progress: false
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: preview
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      APP_VARIANT: preview
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PREVIEW_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.PREVIEW_GOOGLE_SERVICES_JSON_BASE64 }}
+      PREVIEW_CERTIFICATE_SHA256: ${{ vars.PREVIEW_CERTIFICATE_SHA256 || secrets.PREVIEW_CERTIFICATE_SHA256 }}
+      PREVIEW_BUILD_ID: ${{ inputs.build_id }}
+      RELEASE_NOTES: ${{ inputs.release_notes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/feat/phase-32-maintenance
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+      - name: Require latest green CI and configured signing identity before using build quota
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          candidate_sha=$(git rev-parse HEAD)
+          GITHUB_SHA="$candidate_sha" node scripts/require-green-ci.cjs
+          node -e "if(!/^[a-f0-9]{64}$/i.test((process.env.PREVIEW_CERTIFICATE_SHA256||'').replace(/:/g,''))||!process.env.EXPO_TOKEN||!process.env.RELEASE_NOTES?.trim()||process.env.RELEASE_NOTES.length>4000)process.exit(1)"
+          node -e "if(process.env.PREVIEW_BUILD_ID&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(process.env.PREVIEW_BUILD_ID))process.exit(1)"
+      - name: Check private Storage is configured before building
+        env:
+          SUPABASE_BETA_KEY: ${{ secrets.SUPABASE_BETA_KEY }}
+        run: |
+          [[ "$SUPABASE_BETA_KEY" == sb_secret_* ]]
+          curl --fail --silent --show-error --max-time 20 \
+            --header "apikey: $SUPABASE_BETA_KEY" \
+            https://twbwxvtazortlxzxdvtt.supabase.co/storage/v1/bucket/smoke-less-beta \
+            | jq -e '.id == "smoke-less-beta" and .public == false'
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/prepare-preview-firebase.cjs
+      - run: npm run typecheck && npm test
+      - run: npm install --global eas-cli@27.3.0 --no-audit --no-fund
+      - name: Build standalone Preview APK or reuse the selected finished build
+        run: |
+          if [ -z "$PREVIEW_BUILD_ID" ]; then
+            eas build --platform android --profile preview --non-interactive --wait --json > "$RUNNER_TEMP/build-result.json"
+            PREVIEW_BUILD_ID=$(node -e "const r=require(process.env.RUNNER_TEMP+'/build-result.json');const b=Array.isArray(r)?r[0]:r;if(!b?.id)process.exit(1);console.log(b.id)")
+          fi
+          eas build:view "$PREVIEW_BUILD_ID" --json > "$RUNNER_TEMP/preview-build.json"
+          node scripts/publish-preview-manifest.cjs "$RUNNER_TEMP/preview-build.json" "$RUNNER_TEMP/build-metadata.json"
+      - name: Download the verified EAS artifact without authentication in the app
+        run: |
+          APK_URL=$(node -e "console.log(require(process.env.RUNNER_TEMP+'/build-metadata.json').apkUrl)")
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 600 --max-filesize 629145600 "$APK_URL" --output "$RUNNER_TEMP/preview.apk"
+      - uses: android-actions/setup-android@v3
+      - name: Verify actual APK certificate, package, build, runtime, project and channel
+        run: |
+          sdkmanager 'build-tools;37.0.0'
+          export AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+          export APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/verify-preview-apk.cjs "$RUNNER_TEMP/preview-build.json" "$RUNNER_TEMP/preview.apk" "$RUNNER_TEMP/verified.json"
+      - name: Upload, verify and activate private APK
+        env:
+          SUPABASE_BETA_KEY: ${{ secrets.SUPABASE_BETA_KEY }}
+        run: node ../scripts/upload-private-beta.cjs "$RUNNER_TEMP/verified.json" "$RUNNER_TEMP/preview.apk"
