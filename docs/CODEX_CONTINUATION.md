@@ -1,3 +1,7 @@
+**Aktivt APK-arbete:** PR #173/#181/#182 är synkroniserade med main 2782933 i beroendeordning. Fas 25 har stängd säkerhets-/lanseringsgrind; fas 29 binder publicering till kandidatattest och genererar app-/webbmanifest; fas 30 producerar APK istället för AAB och länkar support/integritet. Senare UI på fas 32 är bevarat och måste integreras före kandidatbygge. Inga nya byggen, OTA eller publika releaser är tillåtna utan uttryckligt beslut. Raderingsflaggan är avstängd; fysisk/tvåenhets-QA, policy, supportretention och webbkoppling kvarstår.
+
+**Aktuell fas 29-utökning 2026-11-16:** Befintlig PR #181 utökas med manuellt EAS APK → verifierad GitHub Release → schema-2-manifest (SHA-256/certifikat/datum/versionsnoteringar). OTA kräver publicerad matchande native-fingerprint. Inga molnbyggen eller publiceringar körda. Lokal Preview/Google-login/sida vid sida är verifierade från senare fas; full release-/OTA-/synkacceptans och EAS-credentials återstår. Fast 8×4-checklista bevaras i PHASE_29_CHECKLIST.md; senaste PR-status gäller. Senare UI på fas 32 bevaras och ska inte ersättas med en äldre fas-snapshot.
+
 # Fortsättning – Smoke Less
 
 ## Aktiv fas
@@ -8,6 +12,9 @@
 
 - Fas 29: `feat/phase-29-preview-ota`, staplad på fas 28 (#180). Main till e7194c6 med fulla planer 29–32 bevarad. Läs PHASE_29_PREVIEW_OTA.md och PHASE_29_CHECKLIST.md. TypeScript + 339 tester + webbexport PASS; 5/8 och 25/32 efter grön ecf8438 CI. Android-build JA men kör inte nu. Ingen OTA eller manifest publicerat. Preview-EAS-projekt och egen Firebase Android-app registrerade; EAS preview-miljö konfigurerad, inga GitHub-secrets ändrade.
 - Användaren har uttryckligen godkänt samma Firebase (`smoke-less-75efa`) tills ett nytt projekt finns. Behåll synlig kontovarning; syntetiska QA-konton. Preview-SHA, Google-login, credentials, riktig APK/OTA/widget/sida-vid-sida är öppna. Merga inte fasen som färdig. Efter grön CI kan kodarbete fortsätta enligt användarens roadmapbeslut.
+
+- Aktivt återbesök i fas 29, befintlig PR #181. 3e04d30 har grön validate/rules/GitGuardian. GitHub Releases med faktisk APK-verifiering, schema-2-manifest och OTA-fingerprintgrind implementerade. TypeScript + 344 tester PASS. Verifierat 6/8 och 28/32; EAS-credentials, verklig OTA/releaseuppgradering, samlad synk/dataseparation och slutlig PR kvarstår. GitHub saknar environment preview (listat endast firebase-production/github-pages); EXPO_TOKEN kräver användarens kontohantering. Kör ingen publicering innan konfiguration och uttryckligt beslut. Senare UI bevarat på fas 32 och telefonen.
+- Användaren godkänner tillfälligt gemensam Firebase smoke-less-75efa. Google/SHA och lokal fristående sida-vid-sida-installation verifierade i senare fas; detta är inte full serverdataseparation eller EAS-signering. Behåll synlig kontovarning och syntetiska QA-konton. Ingen roadmap/slutmerge markeras färdig av kodmilstolpen.
 
 - Senaste styrning: rätta fyrkantig navmarkering, använd egna bekräftelsemodaler och fortsätt sedan självständigt genom de nya faserna på main. UI-fix i fas 28: rund indikator/klippt tryckyta, sista Alert.alert ersatt med ConfirmationDialog, tester för avbryt/dubbeltryck och alla flikval. 325 ordinarie tester lokalt PASS. Main har nu faser 29–32; läs deras fulla krav före fasstart och bevara öppna native-/publiceringsgrindar. Inga Android-byggen startas enligt tidigare beslut.
 
