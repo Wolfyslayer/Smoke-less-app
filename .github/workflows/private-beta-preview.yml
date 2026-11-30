@@ -58,15 +58,21 @@ jobs:
           GITHUB_SHA="$candidate_sha" node scripts/require-green-ci.cjs
           node -e "if(!/^[a-f0-9]{64}$/i.test((process.env.PREVIEW_CERTIFICATE_SHA256||'').replace(/:/g,''))||!process.env.EXPO_TOKEN||!process.env.RELEASE_NOTES?.trim()||process.env.RELEASE_NOTES.length>4000)process.exit(1)"
           node -e "if(process.env.PREVIEW_BUILD_ID&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(process.env.PREVIEW_BUILD_ID))process.exit(1)"
-      - name: Check private Storage is configured before building
+      - name: Check R2 access before building
         env:
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           SUPABASE_BETA_KEY: ${{ secrets.SUPABASE_BETA_KEY }}
         run: |
+          test -n "$AWS_ACCESS_KEY_ID"
+          test -n "$AWS_SECRET_ACCESS_KEY"
           [[ "$SUPABASE_BETA_KEY" == sb_secret_* ]]
-          curl --fail --silent --show-error --max-time 20 \
-            --header "apikey: $SUPABASE_BETA_KEY" \
-            https://twbwxvtazortlxzxdvtt.supabase.co/storage/v1/bucket/smoke-less-beta \
-            | jq -e '.id == "smoke-less-beta" and .public == false'
+          [[ "$R2_ENDPOINT" =~ ^https://[a-f0-9]{32}(\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$ ]]
+          aws --endpoint-url "$R2_ENDPOINT" s3api list-objects-v2 --bucket smoke-less-beta --max-keys 1 >/dev/null
       - run: npm ci --no-audit --no-fund
       - run: node scripts/prepare-preview-firebase.cjs
       - run: npm run typecheck && npm test
@@ -93,4 +99,10 @@ jobs:
       - name: Upload, verify and activate private APK
         env:
           SUPABASE_BETA_KEY: ${{ secrets.SUPABASE_BETA_KEY }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: node ../scripts/upload-private-beta.cjs "$RUNNER_TEMP/verified.json" "$RUNNER_TEMP/preview.apk"

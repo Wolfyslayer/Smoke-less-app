@@ -1,7 +1,11 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
-const { readFile, stat } = require('node:fs/promises');
+const { execFileSync } = require('node:child_process');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { createReadStream } = require('node:fs');
+const { mkdtemp, rm, readFile, stat } = require('node:fs/promises');
 
 const bucket = 'smoke-less-beta';
 const project = 'https://twbwxvtazortlxzxdvtt.supabase.co';
@@ -13,6 +17,11 @@ const checksum = bytes => createHash('sha256').update(bytes).digest('hex');
 async function main() {
   const [evidenceFile, apkFile] = process.argv.slice(2);
   const key = process.env.SUPABASE_BETA_KEY;
+  const endpoint = process.env.R2_ENDPOINT;
+  if (!/^https:\/\/[a-f0-9]{32}(?:\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$/.test(endpoint || '') ||
+      !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
+    throw Error('Configure the R2 endpoint and uploader credentials');
+  }
   const notes = process.env.RELEASE_NOTES?.trim();
   if (!key?.startsWith('sb_secret_') || !notes || notes.length > 4000) {
     throw Error('Configure the Supabase beta secret key and release notes');
@@ -39,29 +48,32 @@ async function main() {
     signal: AbortSignal.timeout(600_000),
   });
 
-  const upload = await request(`/storage/v1/object/${bucket}/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': apkType, 'x-upsert': 'false' },
-    body: bytes,
+  const dir = await mkdtemp(join(tmpdir(), 'smoke-less-r2-'));
+  const downloaded = join(dir, 'preview.apk');
+  const s3 = (...args) => execFileSync('aws', ['--endpoint-url', endpoint, 's3api', ...args], {
+    stdio: ['ignore', 'ignore', 'pipe'],
   });
-  // A previous attempt may have uploaded the exact object before activation.
-  if (!upload.ok && ![400, 409].includes(upload.status)) {
-    throw Error(`Private Storage upload failed (HTTP ${upload.status})`);
+  const object = ['--bucket', bucket, '--key', path];
+  try {
+    try {
+      s3('put-object', ...object, '--body', apkFile, '--content-type', apkType, '--if-none-match', '*');
+    } catch (error) {
+      if (!/PreconditionFailed/.test(String(error.stderr))) throw Error('Private R2 upload failed');
+    }
+    try {
+      s3('get-object', ...object, downloaded);
+    } catch {
+      throw Error('Private R2 read-back failed');
+    }
+    if ((await stat(downloaded)).size !== size) throw Error('Uploaded APK size mismatch');
+    const digest = createHash('sha256');
+    for await (const chunk of createReadStream(downloaded)) digest.update(chunk);
+    if (digest.digest('hex') !== sha256) throw Error('Uploaded APK checksum mismatch');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
-  const download = await request(`/storage/v1/object/authenticated/${bucket}/${path}`);
-  if (!download.ok || !download.body) {
-    throw Error(`Private Storage verification failed (upload HTTP ${upload.status}, download HTTP ${download.status})`);
-  }
-  const digest = createHash('sha256');
-  let length = 0;
-  for await (const chunk of download.body) {
-    length += chunk.length;
-    if (length > size) throw Error('Uploaded APK size mismatch');
-    digest.update(chunk);
-  }
-  if (length !== size || digest.digest('hex') !== sha256) throw Error('Uploaded APK checksum mismatch');
 
-  const activate = await request('/rest/v1/rpc/activate_smoke_less_beta', {
+  const activate = await request('/rest/v1/rpc/activate_smoke_less_beta_r2', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
