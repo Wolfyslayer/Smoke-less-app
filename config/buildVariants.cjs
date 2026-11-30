@@ -1,11 +1,12 @@
 const fs=require('node:fs');
 const identity=require('./projectIdentity.json');
-function createVariantConfig(base,env=process.env,readJson=file=>JSON.parse(fs.readFileSync(file,'utf8'))){
+function createVariantConfig(base,env=process.env,readJson=file=>JSON.parse(fs.readFileSync(file,'utf8')),fileExists=fs.existsSync){
  if(env.SMOKELESS_PREVIEW_OTA==='true'&&env.EAS_BUILD_PROFILE&&env.EAS_BUILD_PROFILE!=='preview')throw Error('Preview publication cannot use another build profile');
  const variant=env.SMOKELESS_PREVIEW_OTA==='true'?'preview':env.APP_VARIANT||'development';
  if(!['development','preview','production'].includes(variant))throw Error('Unknown APP_VARIANT');
  const preview=variant==='preview',target=preview?identity.preview:identity.production;
- const googleFile=preview?(env.GOOGLE_SERVICES_JSON_PREVIEW||'./google-services.preview.json'):variant==='production'?(env.GOOGLE_SERVICES_JSON_PRODUCTION||base.android.googleServicesFile):base.android.googleServicesFile;
+ const previewGoogleFile='./google-services.preview.json';
+ const googleFile=preview?(fileExists(previewGoogleFile)?previewGoogleFile:env.GOOGLE_SERVICES_JSON_PREVIEW||previewGoogleFile):variant==='production'?(env.GOOGLE_SERVICES_JSON_PRODUCTION||base.android.googleServicesFile):base.android.googleServicesFile;
  if(variant!=='development'){
   let google;try{google=readJson(googleFile);}catch{throw Error('Preview Firebase configuration file is required');}
   if(google.project_info?.project_id!==target.firebaseProject||!google.client?.some(c=>c.client_info?.android_client_info?.package_name===target.package))throw Error('Preview Firebase project/package mismatch');

@@ -14,3 +14,13 @@ test('Preview rejects missing/wrong Firebase configuration and unknown variants 
 test('Preview publication remains scoped even with a mistaken environment variant',()=>{
  const config=createVariantConfig(base,{APP_VARIANT:'production',SMOKELESS_PREVIEW_OTA:'true'},()=>google(identity.preview.package));assert.equal(config.extra.eas.projectId,identity.preview.projectId);assert.throws(()=>createVariantConfig(base,{SMOKELESS_PREVIEW_OTA:'true',EAS_BUILD_PROFILE:'production'},()=>google(identity.preview.package)));
 });
+
+test('Preview uses the packaged configuration when EAS also supplies a file variable',()=>{
+ const env={APP_VARIANT:'preview',GOOGLE_SERVICES_JSON_PREVIEW:'/eas/preview'};
+ const read=file=>{
+  assert.equal(file,'./google-services.preview.json');
+  return google(identity.preview.package);
+ };
+ assert.equal(createVariantConfig(base,env,read,()=>true).android.googleServicesFile,'./google-services.preview.json');
+ assert.equal(createVariantConfig(base,env,()=>google(identity.preview.package),()=>false).android.googleServicesFile,'/eas/preview');
+});
