@@ -98,12 +98,24 @@ jobs:
         run: |
           APK_URL=$(node -e "console.log(require(process.env.RUNNER_TEMP+'/build-metadata.json').apkUrl)")
           curl --fail --location --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 600 --max-filesize 629145600 "$APK_URL" --output "$RUNNER_TEMP/preview.apk"
-      - uses: android-actions/setup-android@v3
       - name: Verify actual APK certificate, package, build, runtime, project and channel
         run: |
-          sdkmanager 'build-tools;37.0.0'
-          export AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
-          export APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk_root" ]]; then
+            echo "::error::The runner did not provide an Android SDK."
+            exit 1
+          fi
+          while IFS= read -r tools; do
+            if [[ -x "$tools/aapt" && -x "$tools/apksigner" ]]; then
+              export AAPT="$tools/aapt"
+              export APKSIGNER="$tools/apksigner"
+              break
+            fi
+          done < <(printf '%s\n' "$sdk_root"/build-tools/* | sort -Vr)
+          if [[ -z "${AAPT:-}" || -z "${APKSIGNER:-}" ]]; then
+            echo "::error::The runner did not provide Android Build Tools with aapt and apksigner."
+            exit 1
+          fi
           GITHUB_SHA="$(git rev-parse HEAD)" node scripts/verify-preview-apk.cjs "$RUNNER_TEMP/preview-build.json" "$RUNNER_TEMP/preview.apk" "$RUNNER_TEMP/verified.json"
       - name: Upload, verify and activate private APK
         env:
