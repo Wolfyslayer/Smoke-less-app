@@ -8,7 +8,18 @@ Ingen offentlig publicering eller produktionsändring ingår utan uttryckligt la
 
 Vid start: ADB finns men `adb devices -l` visar ingen ansluten enhet. Native-projektkällor och signerad releasekonfiguration saknas i arbetskopian (endast tidigare byggcache finns). Kontoradering är en icke driftsatt serverprototyp utan klientflöde. Integritetspolicy saknar ansvarig, kontakt, lagringsregioner och publicerad URL. Kontrollera vad som kan färdigställas lokalt och dokumentera konkret återstående acceptans innan fasen får avslutas. Fas 26 kräver faktisk lansering och verklig återkoppling.
 
-## Faktisk framdrift
+## Aktuellt QA-underlag från fas 32
+
+Signerad Preview build 4 (`be6c969`) har lokal emulatoracceptans för uppgradering, bevarad testinloggning och historik, kallstart utan Metro samt fyra widgetar. Riktade tvåemulatorprov verifierar flera synk- och raderingsfall med en separat debug-APK och isolerad Firebase. [QA-protokollet](PHASE_25_QA_RESULTS.md#lokala-emulatorprov-från-fas-32) kopplar evidensen till fas 25:s delpunkter och listar de kompletteringar som krävs. Befintliga avprickningar behålls eftersom de riktade proven täcker delar av öppna delpunkter. 7.3 gäller obligatorisk CI på slutlig PR-commit.
+
+### Före merge
+
+- Slutför Android-regressionen, tillgänglighetsproven och kvarvarande synk-/raderingsfall. Dokumentera den fristående signerade kandidatens källcommit och testresultat.
+- Stäng kvarvarande säkerhetsbrister. Verifiera produktionsberedskapen för den senaste serverrättningen inför lansering.
+- Slutför integritetspolicy, APK-installationshjälp, verifierad releaseinformation, gallringsrutin och extern väg för raderingsbegäran. Stäm av support och återställningsplan mot dokumenterat supportbeslut nedan.
+- Dokumentera slutacceptans och gröna obligatoriska kontroller på slutcommit. Publik release kräver ett separat lanseringsbeslut.
+
+## Tidigare framdrift
 
 Telefon anslöts senare: A024/Android 17, befintlig utvecklingsbuild med aktuell JS. Riktad fysisk granskning och PNG/systemdelning är utförda enligt `PHASE_25_QA_RESULTS.md`; bred acceptans är inte klar. Textskala återställd till 1,0. Inga testposter, kontoändringar eller meddelanden skickades från telefonen.
 

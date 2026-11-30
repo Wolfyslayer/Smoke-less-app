@@ -38,19 +38,30 @@ CI-verifiering: `1a413ad` har grön validate/rules. Jobbstegen visar att både r
 
 Efter uttryckligt användargodkännande är serverdelen nu driftsatt och provad i `smoke-less-75efa`/`europe-west1`. Fakturering var redan aktiv; ingen betalplansändring gjordes. Befintliga granskade Firestore-regler driftsattes före funktionen och tillbakalästes med exakt matchning. Två nya syntetiska konton verifierade egen radering, kontoisolering, nekad återuppladdning med gammal token och idempotent återförsök; båda testkontona städades via egen callable. Två serverägda säkerhetslås behålls. Inga befintliga konton eller telefondata raderades. Appflaggan förblir avstängd; native-/tvåenhetsacceptans, extern väg, support och retention återstår. Se `ACCOUNT_DELETION_DEPLOYMENT.md`. Fasstatus är oförändrad 1/8 och 8/32.
 
+## Lokala emulatorprov från fas 32
+
+Resultaten gäller respektive testad APK och konfiguration. De kan återanvändas som riktad evidens för fas 25.
+
+| Fas 25 | Verifierat lokalt | Återstår |
+|---|---|---|
+| 2.2–2.3 | Preview build 4 behöll två historikposter vid uppgradering. Fyra widgetar provades i launchern, inklusive genvägar och opt-in för dagsvärden. Tidigare DEVICE-05/06 täcker PNG och systemdelning i ett dataläge. | Bred historik-/statistik- och SOS-regression, övriga PNG-fall samt widgetarnas nya UI, midnatt och kontobyte. |
+| 2.4 | Syntetisk inloggning bevarades vid uppgradering. | Ny Google-inloggning och leverans/interaktion för notiser på kandidaten. |
+| 4.1–4.4 | Två lokala Android-emulatorer med debug/Metro och isolerad Firebase verifierade riktad online-/offlinesynk, raderingsspärr mot återuppladdning, automatisk omstart och återhämtning efter partiellt fel. Gästhistorik och kontrollkonto bevarades i dokumenterade prov. | Full matris för gäst/offline, konflikter, kontobyten, lagringsfel och widgetstädning, extern raderingsväg samt slutacceptans på fristående kandidat. |
+| 7.1–7.2 | Signerad fristående Preview build 4 från `be6c969`: signatur, uppgradering från build 3 och kallstart utan Metro verifierade. | Slutlig signerad releasekandidat och acceptans av den nyare byggversionen. Build 5 saknar slutfört protokoll i fas 32 på `4dc8539`. |
+
+- [Preview build 4 – APK-identitet och emulatorprov](https://github.com/Wolfyslayer/Smoke-less-app/blob/4dc8539/docs/PREVIEW_BUILD_4_QA.md)
+- [Tvåemulatorprov och återhämtning efter partiellt fel](ACCOUNT_DELETION_TWO_DEVICE_QA.md)
+
 ## Kvarvarande obligatoriska prov
 
-Alla nedan är **EJ KÖRDA**, inte godkända:
+Listan visar kompletteringar till dokumenterade riktade prov:
 
-- Ny onboarding för alla tre planvägar, första registrering, planändring, bakåt/framåt, tom och ogiltig inmatning på en isolerad testinstallation.
-- Nollmål, över mål, bekräftad rökfrihet, motstridig avstämning, lång historik och underhållsläge med kontrollerade testdata.
-- SOS-timer, intensitet, hjälpsamhetsval och sparning; personliga handlingsplaner efter omstart.
-- Notisbehörighet nekad/tillåten/återkallad, faktisk daglig/veckovis/riskleverans, tysta tider, omstart och tidszonsbyte.
-- Widgets: opt-in, launcherplacering, uppdatering, midnatt, kontobyte, avstängning och återkallad integritet.
-- PNG för noll/över mål, fel/avbrott, maximal text och ändrade värden under export.
-- TalkBack med faktisk uppläsning/fokus, tangentbord, maximal text/skärmstorlek, liten skärm, treknappsnavigering, Safe Area och systemfält på fler konfigurationer.
-- Gästläge/offline med sparning och omstart; Google/e-post, kontobyten, tvåenhetssynk och konflikter med separata testkonton.
-- Kontoradering från app och extern väg, omstart/avbrott/utloggning under radering, lokal städning och ingen återuppladdning från andra enheten.
-- Signerad releasekandidat: installation/uppgradering, kallstart utan Metro och hela matrisen igen.
+- Ny onboarding för alla tre planvägar, första registrering, planändring, bakåt/framåt och tom eller ogiltig inmatning på isolerad installation.
+- Nollmål, över mål, bekräftad rökfrihet, motstridig avstämning, lång historik och underhållsläge. SOS-timer, intensitet, hjälpsamhetsval, sparning och handlingsplaner efter omstart.
+- Ny Google-inloggning och e-postflöde. Notisbehörighet, faktisk daglig/veckovis/riskleverans, tysta tider, omstart och tidszonsbyte.
+- Widgetarnas nya utseende och funktion, uppdatering vid midnatt och kontobyte. PNG för noll/över mål, fel/avbrott, maximal text och värdeändring under export.
+- TalkBack, tangentbord, maximal text, liten skärm, treknappsnavigering, Safe Area och systemfält på fler konfigurationer.
+- Komplettera gäst/offline med sparning och omstart, kontobyten, tvåenhetskonflikter, lagringsfel och widgetstädning. Verifiera extern raderingsväg och återstående avbrotts-/utloggningsfall.
+- Dokumentera installation eller uppgradering, bevarad data, kallstart utan Metro och acceptans på den slutliga signerade kandidaten.
 
-Detaljer från `PHASE_8_ANDROID_ACCEPTANCE.md` (7.4, 8.1, 8.1a, 8.2), `FINAL_PHASE_ACCESSIBILITY.md` samt fas 16.4–24:s enhetsbegränsningar ingår i denna grind. Privata skärmbilder, konton, mottagarlistor och enhets-ID:n ska inte checkas in som QA-underlag.
+Detaljer från `PHASE_8_ANDROID_ACCEPTANCE.md` (7.4, 8.1, 8.1a, 8.2), `FINAL_PHASE_ACCESSIBILITY.md` och fas 16.4–24:s enhetsbegränsningar ingår i denna grind. Privata skärmbilder, konton, mottagarlistor och enhets-ID:n ska inte checkas in som QA-underlag.
