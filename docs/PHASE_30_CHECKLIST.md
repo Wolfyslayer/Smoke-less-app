@@ -1,6 +1,6 @@
 ### Fas 30.0 – fast checklista (8 huvudpunkter × 4 delpunkter = 32)
 
-**Status:** Kodmilstolpe: 2/8 huvudpunkter (25 %), 19/32 delpunkter (59,375 %). Lokal verifiering PASS, senaste CI väntar. Fysisk acceptans och offentlig release är öppna.
+**Status:** Kodmilstolpe: 2/8 huvudpunkter (25 %), 20/32 delpunkter (62,5 %). Senaste 529be8b har grön validate/rules. Fysisk acceptans och offentlig release är öppna.
 
 1. **Release-inventering och kriterier (4/4)**
    - [x] 1.1 Inventera samtliga användarsynliga skärmar, dialoger, knappar och texter.
