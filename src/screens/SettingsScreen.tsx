@@ -1,3 +1,4 @@
+import {BetaFeedbackSettings} from '../components/BetaFeedbackSettings';
 import {SettingsSection} from '../components/SettingsSection';
 import {AppearanceSettings} from '../components/AppearanceSettings';
 import {SettingsSwitch} from '../components/SettingsSwitch';
@@ -51,6 +52,11 @@ export function SettingsScreen({data}:Props){
   </Card>
   </SettingsSection>
   <SettingsSection title="Påminnelser" description="Tider, tysta perioder och frivilliga notiser"><ReminderSettings/></SettingsSection>
+
+  {Constants.expoConfig?.extra?.appVariant==='preview'&&
+   <SettingsSection title="Feedback och felrapport" description="Rapportera ett problem eller föreslå en förbättring">
+    <Card style={{gap:10,padding:18}}><BetaFeedbackSettings/></Card>
+   </SettingsSection>}
 
   <Text style={[styles.muted,{textAlign:'center',paddingHorizontal:12,paddingVertical:9}]}>Smoke Less hjälper dig att följa din utveckling och ersätter inte medicinsk rådgivning.</Text>
  </View>;

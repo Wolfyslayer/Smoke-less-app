@@ -15,6 +15,7 @@ function load(file){
   if(id==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:24,bottom:24,left:0,right:0})};
   if(id==='@react-native-async-storage/async-storage')return {getItem:async()=>null,setItem:async()=>assert.fail('Render must not save'),getAllKeys:async()=>[]};
   if(id==='expo-constants')return {expoConfig:{version:'QA'}};
+  if(id==='expo-application')return {};
   if(['expo-notifications','expo-sharing','expo-file-system/legacy'].includes(id))return {};
   if(id.endsWith('.png'))return 1;
   if(id.endsWith('useReducedMotion'))return {useReducedMotion:()=>true};
