@@ -12,7 +12,7 @@ module.exports=function withSmokeLessWidget(config){
   {provider:packageName+'.SmokeLessRegisterWidgetProvider',resource:'smoke_less_register_widget_info',label:displayName+' · Registrera'},
   {provider:packageName+'.SmokeLessSosWidgetProvider',resource:'smoke_less_sos_widget_info',label:displayName+' · SOS'},
  ];
- const scheme=config.scheme||'smokeless';
+ const scheme=config.scheme||(packageName.endsWith('.deletionqa')?'smokeless-deletionqa':'smokeless');
  if(!['smokeless','smokeless-preview','smokeless-deletionqa'].includes(scheme))throw Error('Unsupported widget URI scheme');
  config=withAndroidManifest(config,c=>{
   const app=c.modResults.manifest.application?.[0];
