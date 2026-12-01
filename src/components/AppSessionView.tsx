@@ -1,6 +1,5 @@
 import {useWidgetNavigation} from '../hooks/useWidgetNavigation';
 import {AccountDeletionStatus} from './AccountDeletionStatus';
-import {useWidgetNavigation} from '../hooks/useWidgetNavigation';
 import React,{useEffect,useRef,useState} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {validateData} from '../domain';
@@ -32,8 +31,6 @@ export function AppSessionView({model}:{model:SessionModel}){
  const widgetNavigationReady=ready&&!!p&&model.deletion.ready&&!loadError&&!showLogin&&authPrompt===null&&!model.dialog&&!model.registerOpen&&!model.accountBusy&&!model.migrationBusy&&!model.cloudPreviewBusy&&(tab!=='account'||(!model.accountEmail.trim()&&!model.accountPassword));
  useWidgetNavigation(widgetNavigationReady,go);
  useEffect(()=>{if(!model.deletion.ready){model.setDialog(null);model.setRegisterOpen(false);}},[model.deletion.ready]);
- const widgetNavigationReady=ready&&!!p&&model.deletion.ready&&!loadError&&!showLogin&&authPrompt===null&&!model.dialog&&!model.registerOpen&&!model.accountBusy&&!model.migrationBusy&&!model.cloudPreviewBusy&&(tab!=='account'||(!model.accountEmail.trim()&&!model.accountPassword));
- useWidgetNavigation(widgetNavigationReady,go);
  const leaveLogin=()=>{
   if(model.accountEmail.trim()||model.accountPassword){
    model.ask('Lämna inloggningen?','E-post och lösenord som du har skrivit in kommer inte att användas.',()=>setShowLogin(false),'Lämna inloggningen');
