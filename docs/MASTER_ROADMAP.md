@@ -42,9 +42,9 @@
 | 14.0 | Smart coach och personligt stöd | Mergad; manuell QA i fas 17 | #154 |
 | 15.0 | Frivilligt socialt stöd | Mergad; manuell Android-QA i fas 17 | #155 |
 | 16.0 | Slutpolering, prestanda, tillgänglighet och språk | Mergad; Android-verifiering återstår i fas 17 | #156 |
-| 16.1 | Android-hemskärmswidgets | Mergad; fysisk QA i fas 25 | #158, `e9ee298` |
-| 16.2 | Google-inloggning med Firebase | Mergad; fysisk QA i fas 25 | #159, `27d0e0f` |
-| 16.3 | Android-tillbakaknapp och navigations-UX | Mergad; fysisk QA i fas 25 | #160, `1811444` |
+| 16.1 | Android-hemskärmswidgets | Planerad | — |
+| 16.2 | Google-inloggning med Firebase | Planerad | — |
+| 16.3 | Android-tillbakaknapp och navigations-UX | Planerad | — |
 | 16.4 | Helhetsgranskning av UI, Safe Area och Android-enheter | Mergad; 8/8 och 32/32, fysisk QA i fas 25 | #161, `07ff48c` |
 | 16.5 | Personlig dashboard och anpassningsbar startsida | Mergad; 8/8 och 32/32, fysisk QA i fas 25 | #162, `a3c53e8` |
 | 16.6 | Flexiblare planering och långsiktig målanpassning | Mergad; 8/8 och 32/32, fysisk QA i fas 25 | #163, `525b07b` |
@@ -578,50 +578,52 @@ Detta beslut **ersätter äldre Google Play- och Expo-distributionsformuleringar
 
 **Ordning:** Fas 29 är planerad efter fas 28. Eftersom en fristående testapp kan vara nyttig tidigare får prioriteten ändras endast efter uttryckligt beslut; pågående fas 25:s QA eller säkerhetsarbete ska inte störas. En fas = en PR med fast 8×4-checklista och obligatoriska CI-kontroller.
 
-### Fas 29.0 – fast planerad checklista (8 huvudpunkter × 4 delpunkter = 32)
+### Fas 29.0 – fast checklista (8 huvudpunkter × 4 delpunkter = 32)
 
-**Status:** Planerad, ej påbörjad. 0/8 huvudpunkter, 0/32 delpunkter (0 %).
+**Verifierad status på 3e04d30:** validate/rules/GitGuardian success. 6/8 huvudpunkter (75 %), 28/32 delpunkter (87,5 %). Ny dokumentationshead behöver egen grön CI. Lokal fristående Preview, Google-login och sida vid sida verifierade från senare fas; ingen EAS-/Release-/OTA-publicering körd.
 
-1. **Inventering och riskbedömning (0/4)**
-   - [ ] 1.1 Inventera Expo SDK, config-plugins, Android-build och befintlig CI.
-   - [ ] 1.2 Inventera Firebase, Google-inloggning, SHA och signering.
-   - [ ] 1.3 Definiera Preview/Production-isolering och kostnadsram.
-   - [ ] 1.4 Dokumentera native-risker, säkerhet och acceptanskriterier.
-2. **EAS-projekt och buildprofiler (0/4)**
-   - [ ] 2.1 Konfigurera EAS-projekt och versionshanterad `eas.json`.
-   - [ ] 2.2 Skapa fristående APK-profil för Preview utan Metro-beroende.
-   - [ ] 2.3 Behåll separat development-profil och säkra produktionsprofilen.
+1. **Inventering och riskbedömning (4/4)**
+   - [x] 1.1 Inventera Expo SDK, config-plugins, Android-build och befintlig CI.
+   - [x] 1.2 Inventera Firebase, Google-inloggning, SHA och signering.
+   - [x] 1.3 Definiera Preview/Production-isolering och kostnadsram.
+   - [x] 1.4 Dokumentera native-risker, säkerhet och acceptanskriterier.
+2. **EAS-projekt och buildprofiler (3/4)**
+   - [x] 2.1 Konfigurera EAS-projekt och versionshanterad `eas.json`.
+   - [x] 2.2 Skapa fristående APK-profil för Preview utan Metro-beroende.
+   - [x] 2.3 Behåll separat development-profil och säkra produktionsprofilen.
    - [ ] 2.4 Säkerställ reproducerbar Android-build och hantering av credentials.
-3. **Separat Preview-app (0/4)**
-   - [ ] 3.1 Ge Preview eget Android application ID och tydligt namn.
-   - [ ] 3.2 Separera Preview-konfiguration utan att bryta produktion.
-   - [ ] 3.3 Säkerställ kompatibel Firebase/Google-inloggning för Preview.
-   - [ ] 3.4 Verifiera installation sida vid sida med produktionsappen.
-4. **EAS Update och kanaler (0/4)**
-   - [ ] 4.1 Installera och konfigurera `expo-updates` kompatibelt med SDK.
-   - [ ] 4.2 Konfigurera `preview`-kanal och separat produktionskanal.
-   - [ ] 4.3 Välj runtimeVersion-strategi som skyddar native-kompatibilitet.
-   - [ ] 4.4 Verifiera att Preview inte kan få produktionsuppdateringar av misstag.
-5. **OTA-upplevelse och återhämtning (0/4)**
-   - [ ] 5.1 Definiera kontroll vid start och via Appinställningar → Sök efter uppdateringar, samt när OTA hämtas och aktiveras.
-   - [ ] 5.2 Hantera offline-läge, utebliven uppdatering, omstart och tydlig versionsstatus.
-   - [ ] 5.3 Visa OTA-dialog respektive native-uppdateringsdialog med verifierad APK-länk, utan påtvingad dataförlust.
-   - [ ] 5.4 Dokumentera rollback/återställning, versionsmanifest, byggnummerjämförelse och Androids installationsgodkännande.
-6. **GitHub Actions och arbetsflöde (0/4)**
-   - [ ] 6.1 Skapa säker manuell eller kontrollerad Preview-OTA-publicering samt versionsmanifest för EAS-byggda Preview-APK:er.
-   - [ ] 6.2 Skydda tokens, hemligheter och kanalval.
-   - [ ] 6.3 Undvik native-build vid rena JS-/asset-ändringar.
-   - [ ] 6.4 Dokumentera hur Codex använder arbetsflödet utan oavsiktlig release.
-7. **Automatiska tester och dokumentation (0/4)**
-   - [ ] 7.1 Testa app-ID, kanaler, profiler och runtime-konfiguration.
-   - [ ] 7.2 Testa skydd mot fel kanal, fel miljö, felaktig native-version och opålitliga uppdateringslänkar.
-   - [ ] 7.3 Verifiera TypeScript, regressioner och båda CI-kontrollerna.
-   - [ ] 7.4 Dokumentera installations- och uppdateringskommandon för Windows.
-8. **Android-acceptans och leverans (0/4)**
-   - [ ] 8.1 Installera fristående Preview APK utan dev-server.
+3. **Separat Preview-app (4/4)**
+   - [x] 3.1 Ge Preview eget Android application ID och tydligt namn.
+   - [x] 3.2 Separera Preview-konfiguration utan att bryta produktion.
+   - [x] 3.3 Säkerställ kompatibel Firebase/Google-inloggning för Preview.
+   - [x] 3.4 Verifiera installation sida vid sida med produktionsappen.
+4. **EAS Update och kanaler (4/4)**
+   - [x] 4.1 Installera och konfigurera `expo-updates` kompatibelt med SDK.
+   - [x] 4.2 Konfigurera `preview`-kanal och separat produktionskanal.
+   - [x] 4.3 Välj runtimeVersion-strategi som skyddar native-kompatibilitet.
+   - [x] 4.4 Verifiera att Preview inte kan få produktionsuppdateringar av misstag.
+5. **OTA-upplevelse och återhämtning (4/4)**
+   - [x] 5.1 Definiera kontroll vid start och via Appinställningar → Sök efter uppdateringar, samt när OTA hämtas och aktiveras.
+   - [x] 5.2 Hantera offline-läge, utebliven uppdatering, omstart och tydlig versionsstatus.
+   - [x] 5.3 Visa OTA-dialog respektive native-uppdateringsdialog med verifierad APK-länk, utan påtvingad dataförlust.
+   - [x] 5.4 Dokumentera rollback/återställning, versionsmanifest, byggnummerjämförelse och Androids installationsgodkännande.
+6. **GitHub Actions och arbetsflöde (4/4)**
+   - [x] 6.1 Skapa säker manuell eller kontrollerad Preview-OTA-publicering samt versionsmanifest för EAS-byggda Preview-APK:er.
+   - [x] 6.2 Skydda tokens, hemligheter och kanalval.
+   - [x] 6.3 Undvik native-build vid rena JS-/asset-ändringar.
+   - [x] 6.4 Dokumentera hur Codex använder arbetsflödet utan oavsiktlig release.
+7. **Automatiska tester och dokumentation (4/4 på 3e04d30)**
+   - [x] 7.1 Testa app-ID, kanaler, profiler och runtime-konfiguration.
+   - [x] 7.2 Testa skydd mot fel kanal, fel miljö, felaktig native-version och opålitliga uppdateringslänkar.
+   - [x] 7.3 Verifiera TypeScript, regressioner och båda CI-kontrollerna.
+   - [x] 7.4 Dokumentera installations- och uppdateringskommandon för Windows.
+8. **Android-acceptans och leverans (1/4)**
+   - [x] 8.1 Installera fristående Preview APK utan dev-server.
    - [ ] 8.2 Verifiera verklig Preview OTA-uppdatering samt native-uppdateringsnotis och APK-installation på Android.
    - [ ] 8.3 Verifiera Firebase, Google-inloggning, widgets, synk och dataseparation.
    - [ ] 8.4 Slutför fasens PR efter verifierad CI och dokumenterad acceptans.
+
+Verifiering: TypeScript och 344 ordinarie tester PASS, YAML för manuella workflows parsad, faktisk lokal APK läst med aapt/apksigner. Lokal Preview från senare fas innehåller fas 29 och är installerad utan Metro/rensning bredvid ordinarie app; användaren bekräftade Google-login. 2.4 (EAS-credentials/reproducerbarhet), 8.2 (verklig OTA/Release-uppgradering), 8.3 (samlad synk/widget/dataseparation) och 8.4 (slutlig PR) är öppna. Inga mocktester ersätter dessa grindar. Senaste CI-status hålls i PR. Se PHASE_29_PREVIEW_OTA.md.
 
 ---
 
@@ -640,100 +642,100 @@ Detta beslut **ersätter äldre Google Play- och Expo-distributionsformuleringar
 
 ### Fas 28.0 – fast planerad checklista (8 huvudpunkter × 4 delpunkter = 32)
 
-**Status:** Kod och automatiska tester verifierade lokalt. 6/8 huvudpunkter (75 %), 29/32 delpunkter (90,625 %) efter grön senaste CI. 7.3, 7.4 och 8.4 är öppna; fysisk Android-/slutacceptans är inte verifierad. Se `PHASE_28_PROFILE_SETTINGS.md`.
+**Status:** Planerad, ej påbörjad. 0/8 huvudpunkter, 0/32 delpunkter (0 %).
 
-1. [x] **Inventering och informationsarkitektur (4/4)**
-   - [x] 1.1 Inventera Profil, Inställningar, kontovyer och navigationsvägar.
-   - [x] 1.2 Kartlägg varje befintlig inställning, genväg och åtgärd till rätt kategori.
-   - [x] 1.3 Identifiera dubbleringar, otydliga etiketter och överflödig scroll.
-   - [x] 1.4 Dokumentera målnavigation och acceptanskriterier.
-2. [x] **Profilöversikt (4/4)**
-   - [x] 2.1 Skapa tydlig profilöversikt med kontostatus.
-   - [x] 2.2 Gruppera huvudkategorier med begriplig ordning.
-   - [x] 2.3 Bevara viktiga genvägar utan att överbelasta profilen.
-   - [x] 2.4 Verifiera gästläge och inloggat läge.
-3. [x] **Mitt konto (4/4)**
-   - [x] 3.1 Samla inloggning och kontoinformation.
-   - [x] 3.2 Samla säkerhets- och kontohanteringsåtgärder.
-   - [x] 3.3 Säkerställ korrekt återgång och tydliga bekräftelser.
-   - [x] 3.4 Regressionstesta kontoflöden utan att ändra autentiseringslogik.
-4. [x] **Appinställningar (4/4)**
-   - [x] 4.1 Samla tema, påminnelser och Android-widget.
-   - [x] 4.2 Flytta planrelaterade inställningar till relevant planvy.
-   - [x] 4.3 Strukturera övriga appövergripande inställningar utan dubblering.
-   - [x] 4.4 Verifiera att inställningarna sparas och återställs korrekt.
-5. [x] **Data, synk och integritet (4/4)**
-   - [x] 5.1 Samla molnstatus och synkinformation.
-   - [x] 5.2 Placera gästdata och datahantering med rätt förklaringar.
-   - [x] 5.3 Säkerställ tydlig väg till integritet och kontoradering där det finns stöd.
-   - [x] 5.4 Regressionstesta dataflöden och skydd mot oavsiktlig radering.
-6. [x] **Min resa, hjälp och delning (4/4)**
-   - [x] 6.1 Ordna plan, historik och framsteg efter användarens uppgift.
-   - [x] 6.2 Säkerställ lätt åtkomst till SOS och stöd.
-   - [x] 6.3 Placera delningsfunktioner i relevant sammanhang.
-   - [x] 6.4 Samla appinformation, version och hjälp på ett logiskt ställe.
-7. [ ] **Visuell konsekvens och tillgänglighet (2/4)**
-   - [x] 7.1 Återanvänd fas 27:s designkomponenter och temastöd.
-   - [x] 7.2 Kontrollera läsordning, rubriker, roller och tryckytor.
+1. **Inventering och informationsarkitektur (0/4)**
+   - [ ] 1.1 Inventera Profil, Inställningar, kontovyer och navigationsvägar.
+   - [ ] 1.2 Kartlägg varje befintlig inställning, genväg och åtgärd till rätt kategori.
+   - [ ] 1.3 Identifiera dubbleringar, otydliga etiketter och överflödig scroll.
+   - [ ] 1.4 Dokumentera målnavigation och acceptanskriterier.
+2. **Profilöversikt (0/4)**
+   - [ ] 2.1 Skapa tydlig profilöversikt med kontostatus.
+   - [ ] 2.2 Gruppera huvudkategorier med begriplig ordning.
+   - [ ] 2.3 Bevara viktiga genvägar utan att överbelasta profilen.
+   - [ ] 2.4 Verifiera gästläge och inloggat läge.
+3. **Mitt konto (0/4)**
+   - [ ] 3.1 Samla inloggning och kontoinformation.
+   - [ ] 3.2 Samla säkerhets- och kontohanteringsåtgärder.
+   - [ ] 3.3 Säkerställ korrekt återgång och tydliga bekräftelser.
+   - [ ] 3.4 Regressionstesta kontoflöden utan att ändra autentiseringslogik.
+4. **Appinställningar (0/4)**
+   - [ ] 4.1 Samla tema, påminnelser och Android-widget.
+   - [ ] 4.2 Flytta planrelaterade inställningar till relevant planvy.
+   - [ ] 4.3 Strukturera övriga appövergripande inställningar utan dubblering.
+   - [ ] 4.4 Verifiera att inställningarna sparas och återställs korrekt.
+5. **Data, synk och integritet (0/4)**
+   - [ ] 5.1 Samla molnstatus och synkinformation.
+   - [ ] 5.2 Placera gästdata och datahantering med rätt förklaringar.
+   - [ ] 5.3 Säkerställ tydlig väg till integritet och kontoradering där det finns stöd.
+   - [ ] 5.4 Regressionstesta dataflöden och skydd mot oavsiktlig radering.
+6. **Min resa, hjälp och delning (0/4)**
+   - [ ] 6.1 Ordna plan, historik och framsteg efter användarens uppgift.
+   - [ ] 6.2 Säkerställ lätt åtkomst till SOS och stöd.
+   - [ ] 6.3 Placera delningsfunktioner i relevant sammanhang.
+   - [ ] 6.4 Samla appinformation, version och hjälp på ett logiskt ställe.
+7. **Visuell konsekvens och tillgänglighet (0/4)**
+   - [ ] 7.1 Återanvänd fas 27:s designkomponenter och temastöd.
+   - [ ] 7.2 Kontrollera läsordning, rubriker, roller och tryckytor.
    - [ ] 7.3 Kontrollera Safe Area, stor text och små skärmar.
    - [ ] 7.4 Kontrollera Android Tillbaka och navigering mellan kategorier.
-8. [ ] **Tester och leverans (3/4)**
-   - [x] 8.1 Lägg till tester för navigation och kategoriindelning.
-   - [x] 8.2 Verifiera konto-, synk-, inställnings- och gästregressioner.
-   - [x] 8.3 Kontrollera båda CI-kontrollerna och Android-buildbehov.
+8. **Tester och leverans (0/4)**
+   - [ ] 8.1 Lägg till tester för navigation och kategoriindelning.
+   - [ ] 8.2 Verifiera konto-, synk-, inställnings- och gästregressioner.
+   - [ ] 8.3 Kontrollera båda CI-kontrollerna och Android-buildbehov.
    - [ ] 8.4 Merga fasens enda PR först efter verifierad acceptans.
 
 ---
 
-## Fas 27.0 – Premium UI/UX-redesign och Light/Dark/System-teman (PÅGÅR)
+## Fas 27.0 – Premium UI/UX-redesign och Light/Dark/System-teman (PLANERAD)
 
 **Beslut 2026-11-15:** Användaren önskar en genomgripande, professionell och sammanhängande redesign av Smoke Less. Nuvarande gröna varumärkesidentitet är utgångspunkt, men layout, navigation, komponenter, typografi, spacing och färgnyanser får förändras när användbarheten och helhetsintrycket förbättras. Inför tre temaval: **Ljust**, **Mörkt** och **System** (systemtema som standard). Temat ska kunna växlas utan omstart, sparas säkert och fungera i onboarding, modaler, diagram, delningskort och systemfält.
 
-**Ordning och avgränsning:** Nytt användarbeslut 2026-11-15 prioriterar fas 27 före färdig testbuild och offentlig lansering. Fas 25:s kvarvarande QA-/releasegrindar lämnas öppna och fas 26 skjuts upp till efter lansering. Fas 27 får egen branch/PR ovanpå fas 25:s branch för att bevara aktuella säkerhetsändringar; fas 25 mergas inte som färdig. Inga orelaterade Firebase-, datamodells- eller native-ändringar. Behåll alla kärnflöden och tillgänglighet.
+**Ordning och avgränsning:** Starta inte redesignen medan fas 25:s säkerhets-/QA-arbete pågår. Bevara fas 26 som separat efterlanseringsfas; om designarbetet ska prioriteras före fas 26 krävs ett uttryckligt nytt beslut. En fas = en PR. Inga orelaterade Firebase-, datamodells- eller native-ändringar. Behåll gästläge, kontosynk, Google-inloggning, SOS, registrering, historik och alla befintliga kärnflöden. Försämra inte tillgänglighet eller prestanda. Utgå från en verklig inventering och enhetliga design-tokens; kopiera inte andra appar.
 
 ### Fas 27.0 – fast planerad checklista (8 huvudpunkter × 4 delpunkter = 32)
 
-**Status:** Temagrund och strukturell layoutomarbetning implementerade; visuell slutacceptans är öppen. 3/8 huvudpunkter (37,5 %), 24/32 delpunkter (75 %) efter grön senaste CI; aktuell push måste verifieras före nästa commit. Åtta fysiska/visuella leveranspunkter är öppna. Se `PHASE_27_QA.md`.
+**Status:** Planerad, ej påbörjad. 0/8 huvudpunkter, 0/32 delpunkter (0 %). Följ `AI_WORKFLOW.md`; verifierad status får endast markeras efter implementation, relevanta tester och grön CI.
 
-1. [x] **Designgranskning och riktning (4/4)**
-   - [x] 1.1 Inventera samtliga skärmar och gemensamma UI-komponenter.
-   - [x] 1.2 Identifiera konkreta visuella och användbarhetsmässiga problem.
-   - [x] 1.3 Fastställ en sammanhängande premiumdesign med grön identitet som utgångspunkt.
-   - [x] 1.4 Dokumentera design-tokens, referensvyer och acceptanskriterier.
-2. [ ] **Light/Dark Theme System (3/4)**
-   - [x] 2.1 Skapa semantiska färgtokens för ljust och mörkt tema.
-   - [x] 2.2 Inför Ljust, Mörkt och System med System som standard.
-   - [x] 2.3 Spara och återställ temaval utan att påverka kontodata.
+1. **Designgranskning och riktning (0/4)**
+   - [ ] 1.1 Inventera samtliga skärmar och gemensamma UI-komponenter.
+   - [ ] 1.2 Identifiera konkreta visuella och användbarhetsmässiga problem.
+   - [ ] 1.3 Fastställ en sammanhängande premiumdesign med grön identitet som utgångspunkt.
+   - [ ] 1.4 Dokumentera design-tokens, referensvyer och acceptanskriterier.
+2. **Light/Dark Theme System (0/4)**
+   - [ ] 2.1 Skapa semantiska färgtokens för ljust och mörkt tema.
+   - [ ] 2.2 Inför Ljust, Mörkt och System med System som standard.
+   - [ ] 2.3 Spara och återställ temaval utan att påverka kontodata.
    - [ ] 2.4 Anpassa statusfält, systemnavigation, modaler och diagram till valt tema.
-3. [ ] **Startsida och dashboard (3/4)**
-   - [x] 3.1 Förbättra progresscirkel och dagens översikt.
-   - [x] 3.2 Omstrukturera kort, spacing och informationshierarki.
-   - [x] 3.3 Förbättra SOS och snabbregistrering utan extra steg.
+3. **Startsida och dashboard (0/4)**
+   - [ ] 3.1 Förbättra progresscirkel och dagens översikt.
+   - [ ] 3.2 Omstrukturera kort, spacing och informationshierarki.
+   - [ ] 3.3 Förbättra SOS och snabbregistrering utan extra steg.
    - [ ] 3.4 Verifiera dashboardens båda teman och olika skärmstorlekar.
-4. [x] **Navigation och gemensamma komponenter (4/4)**
-   - [x] 4.1 Modernisera navigation utan att bryta Android Tillbaka.
-   - [x] 4.2 Standardisera knappar, kort, formulär och återkoppling.
-   - [x] 4.3 Förbättra dialoger, datumväljare och överlägg.
-   - [x] 4.4 Inför konsekvent typografi, ikoner, avstånd och tryckytor.
-5. [x] **Övriga skärmar (4/4)**
-   - [x] 5.1 Förbättra plan och registrering.
-   - [x] 5.2 Förbättra statistik och historik.
-   - [x] 5.3 Förbättra profil, inställningar och fördelar.
-   - [x] 5.4 Förbättra onboarding och kontoflöden i båda teman.
-6. [ ] **Responsivitet och tillgänglighet (0/4)**
+4. **Navigation och gemensamma komponenter (0/4)**
+   - [ ] 4.1 Modernisera navigation utan att bryta Android Tillbaka.
+   - [ ] 4.2 Standardisera knappar, kort, formulär och återkoppling.
+   - [ ] 4.3 Förbättra dialoger, datumväljare och överlägg.
+   - [ ] 4.4 Inför konsekvent typografi, ikoner, avstånd och tryckytor.
+5. **Övriga skärmar (0/4)**
+   - [ ] 5.1 Förbättra plan och registrering.
+   - [ ] 5.2 Förbättra statistik och historik.
+   - [ ] 5.3 Förbättra profil, inställningar och fördelar.
+   - [ ] 5.4 Förbättra onboarding och kontoflöden i båda teman.
+6. **Responsivitet och tillgänglighet (0/4)**
    - [ ] 6.1 Kontrollera Safe Area och tangentbordsbeteende.
    - [ ] 6.2 Kontrollera stor text och varierande skärmstorlekar.
    - [ ] 6.3 Kontrollera kontrast och minst 48 dp tryckytor där möjligt.
    - [ ] 6.4 Kontrollera etiketter, roller, läsordning och temaväxling med hjälpmedel.
-7. [ ] **Animationer och slutpolering (3/4)**
-   - [x] 7.1 Inför diskreta rörelser med respekt för reducerad rörelse.
-   - [x] 7.2 Förbättra laddnings-, tom- och fellägen.
-   - [x] 7.3 Granska prestanda och undvik onödiga omrenderingar.
+7. **Animationer och slutpolering (0/4)**
+   - [ ] 7.1 Inför diskreta rörelser med respekt för reducerad rörelse.
+   - [ ] 7.2 Förbättra laddnings-, tom- och fellägen.
+   - [ ] 7.3 Granska prestanda och undvik onödiga omrenderingar.
    - [ ] 7.4 Kontrollera visuell konsekvens i alla huvudflöden.
-8. [ ] **Tester och leverans (3/4)**
-   - [x] 8.1 Lägg till tester för temaval, lagring och systemtema.
-   - [x] 8.2 Regressionstesta befintliga kärnflöden och dataintegritet.
-   - [x] 8.3 Verifiera båda CI-kontrollerna och dokumentera Android-buildbehov.
+8. **Tester och leverans (0/4)**
+   - [ ] 8.1 Lägg till tester för temaval, lagring och systemtema.
+   - [ ] 8.2 Regressionstesta befintliga kärnflöden och dataintegritet.
+   - [ ] 8.3 Verifiera båda CI-kontrollerna och dokumentera Android-buildbehov.
    - [ ] 8.4 Slutför fasens PR efter verifierade acceptanskriterier.
 
 ---
@@ -1413,11 +1415,9 @@ Faktiska React-renderingar med plattformsadapter verifierar ordning, kollapsade 
 Behåll fyra steg, alla tre planvägar, gästläge och befintlig frivillig kontoanslutning. Ersätt automatiskt växlande välkomsttext med stabil kort introduktion. Basnivå anges uttryckligen; paketstorlek 20 och pris 0 är öppet redovisade standardvärden i frivillig ekonomidel. Lugn standardtakt med valbar annan takt. Validera fält innan nästa steg; behåll inmatning vid Tillbaka. Ingen befintlig historik får raderas när profil skapas. Kontoval och synkförklaring ska finnas kvar.
 
 Lägg diskreta valbara tips i registrering, SOS, plan och statistik med Läsa/stänga och Visa inte igen. Endast avvisade tips-ID:n sparas lokalt per gäst/konto via befintlig preferenstjänst; aldrig registreringar eller medicinska slutsatser. Fel vid sparning ska vara återförsökbara. Tips ska inte täcka innehåll eller registrera något. Verifiera nollnivå, tomma/ogiltiga tal, datum, data-/kontoisolering, bakåtnavigering och frivillig hjälp. Fysisk TalkBack/tangentbord/Safe Area kvar i fas 25.
-**Status:** Mergad i PR #172 som `d606126`, head `99e3560` med grön validate/rules. 8/8 och 32/32 (100 %); fysisk QA kvar i fas 25.
+**Status:** Lokala kontroller passerar. 1/8 huvudpunkter (12,5 %) och 6/32 delpunkter (18,75 %); kodpunkter inväntar CI.
 
 ## Genomförd acceptans
-
-Slutgranskning efter grön CI på `dd68804`: paketstorlek begränsas till 1–200 och pris till 0–100000 kr enligt befintligt Firestore-schema. Gränstester tillagda; reglerna ändras inte. TypeScript och 218 tester passerar även efter korrigeringen. Ny slutlig CI krävs före merge.
 
 Fyra steg och alla planval är kvar. Välkomsttexten roterar inte längre och stor logobild visas bara på första steget. Lugn standardtakt kan ändras via utfällning. Endast basnivå behöver anges; frivillig ekonomidel har öppna standarder (20 per paket, pris 0 utan besparing). Tidigare exempelpris 85 används inte som om det vore användarens eget. Tomma tal och exponent-/hexformat accepteras inte som verkliga uppgifter. Nollnivå och nollpris stöds. Fel före nästa steg visas på svenska; Tillbaka behåller värden. Stegindikator har tillgängligt värde och radioval använder checked.
 
@@ -1430,80 +1430,50 @@ TypeScript och 218 tester passerar (202 ordinarie, 10 storage, 6 migration). Tes
    - [x] 1.2 Identifiera information som konkurrerar om uppmärksamhet.
    - [x] 1.3 Definiera tre viktigaste förstagångsuppgifter.
    - [x] 1.4 Fastställ acceptanskriterier och avgränsning.
-2. [x] **Informationshierarki (4/4)**
-   - [x] 2.1 Definiera tydligt huvudfokus.
-   - [x] 2.2 Flytta sekundär information till rätt vy.
-   - [x] 2.3 Ta bort duplicerade navigationsvägar.
-   - [x] 2.4 Behåll åtkomst till fördjupning.
-3. [x] **Primära användarflöden (4/4)**
-   - [x] 3.1 Gör registrering tydlig.
-   - [x] 3.2 Gör SOS lätt att hitta.
-   - [x] 3.3 Gör planval lätt att förstå.
-   - [x] 3.4 Visa nästa relevanta steg.
-4. [x] **Tillstånd och innehåll (4/4)**
-   - [x] 4.1 Hantera helt ny användare.
-   - [x] 4.2 Hantera tom historik och nollmål.
-   - [x] 4.3 Hantera svår dag utan skuldbeläggning.
-   - [x] 4.4 Använd korta begripliga svenska texter.
-5. [x] **Visuell design (4/4)**
-   - [x] 5.1 Använd konsekvent typografi.
-   - [x] 5.2 Behåll tydlig knapphierarki.
-   - [x] 5.3 Begränsa skroll och visuell täthet.
-   - [x] 5.4 Granska olika skärmstorlekar.
-6. [x] **Tillgänglighet och kontroll (4/4)**
-   - [x] 6.1 Granska TalkBack-ordning.
-   - [x] 6.2 Granska stora textstorlekar.
-   - [x] 6.3 Granska tryckytor och kontrast.
-   - [x] 6.4 Gör hjälp och tips frivilliga.
-7. [x] **Tester (4/4)**
-   - [x] 7.1 Testa huvudflöden och tillstånd.
-   - [x] 7.2 Testa databevarande och gästläge.
-   - [x] 7.3 Testa navigering och avbrott.
-   - [x] 7.4 Verifiera CI på aktuell commit.
-8. [x] **Avslut (4/4)**
+2. [ ] **Informationshierarki (0/4)**
+   - [ ] 2.1 Definiera tydligt huvudfokus.
+   - [ ] 2.2 Flytta sekundär information till rätt vy.
+   - [ ] 2.3 Ta bort duplicerade navigationsvägar.
+   - [ ] 2.4 Behåll åtkomst till fördjupning.
+3. [ ] **Primära användarflöden (0/4)**
+   - [ ] 3.1 Gör registrering tydlig.
+   - [ ] 3.2 Gör SOS lätt att hitta.
+   - [ ] 3.3 Gör planval lätt att förstå.
+   - [ ] 3.4 Visa nästa relevanta steg.
+4. [ ] **Tillstånd och innehåll (0/4)**
+   - [ ] 4.1 Hantera helt ny användare.
+   - [ ] 4.2 Hantera tom historik och nollmål.
+   - [ ] 4.3 Hantera svår dag utan skuldbeläggning.
+   - [ ] 4.4 Använd korta begripliga svenska texter.
+5. [ ] **Visuell design (0/4)**
+   - [ ] 5.1 Använd konsekvent typografi.
+   - [ ] 5.2 Behåll tydlig knapphierarki.
+   - [ ] 5.3 Begränsa skroll och visuell täthet.
+   - [ ] 5.4 Granska olika skärmstorlekar.
+6. [ ] **Tillgänglighet och kontroll (0/4)**
+   - [ ] 6.1 Granska TalkBack-ordning.
+   - [ ] 6.2 Granska stora textstorlekar.
+   - [ ] 6.3 Granska tryckytor och kontrast.
+   - [ ] 6.4 Gör hjälp och tips frivilliga.
+7. [ ] **Tester (0/4)**
+   - [ ] 7.1 Testa huvudflöden och tillstånd.
+   - [ ] 7.2 Testa databevarande och gästläge.
+   - [ ] 7.3 Testa navigering och avbrott.
+   - [ ] 7.4 Verifiera CI på aktuell commit.
+8. [ ] **Avslut (2/4)**
    - [x] 8.1 Dokumentera genomförd acceptans.
    - [x] 8.2 Flytta bred fysisk enhets-QA till fas 25.
-   - [x] 8.3 Verifiera slutlig grön CI.
-   - [x] 8.4 Merga fas-PR.
+   - [ ] 8.3 Verifiera slutlig grön CI.
+   - [ ] 8.4 Merga fas-PR.
 
 ### Fas 25.0 – fast checklista (8 huvudpunkter × 4 delpunkter = 32)
+**Status:** Planerad, 0/8 huvudpunkter och 0/32 delpunkter verifierade. Checklista fryses vid fasstart; nya idéer läggs i backlog i stället för att förlänga en aktiv fas.
 
-## Grind och avgränsning
-
-Ingen offentlig publicering eller produktionsändring ingår utan uttryckligt lanseringsbeslut. Verifiera befintlig säkerhetsmodell, negativa emulatorfall, serverns raderingsprototyp, lokal lagring och releaseunderlag. Samla uppskjuten fysisk QA från faser 8–24. Markera inte fysisk eller driftsatt funktion klar på grund av kodtester. Firestore-regler ändras bara vid verifierat behov och då enligt separat säkerhets-PR-policy.
-
-Vid start: ADB finns men `adb devices -l` visar ingen ansluten enhet. Native-projektkällor och signerad releasekonfiguration saknas i arbetskopian (endast tidigare byggcache finns). Kontoradering är en icke driftsatt serverprototyp utan klientflöde. Integritetspolicy saknar ansvarig, kontakt, lagringsregioner och publicerad URL. Kontrollera vad som kan färdigställas lokalt och dokumentera konkret återstående acceptans innan fasen får avslutas. Fas 26 kräver faktisk lansering och verklig återkoppling.
-
-## Faktisk framdrift
-
-Telefon anslöts senare: A024/Android 17, befintlig utvecklingsbuild med aktuell JS. Riktad fysisk granskning och PNG/systemdelning är utförda enligt `PHASE_25_QA_RESULTS.md`; bred acceptans är inte klar. Textskala återställd till 1,0. Inga testposter, kontoändringar eller meddelanden skickades från telefonen.
-
-SOS inställningar ligger nu bakom valbar fördjupning efter hjälpen. Dubblerade introytor tas bort från Hem/SOS. Byte av SOS-situation rensar tidigare hjälpsamhetssvar för att undvika felaktig attribution. Nya lokala återställningskopior identifierar gäst/UID; äldre omärkta kopior behålls och är en uttrycklig releaseblockerare.
-
-Ordinarie enhetssvit upptäcks automatiskt: 265 tester inklusive serverns 21 säkerhetstester passerar, plus 10 storage, 6 migration och 9 riktiga emulatortester (290 totalt). TypeScript passerar. Fem tidigare utelämnade, föråldrade källkontrakt uppdaterades till aktuell funktionsgräns/texter; säkerhetskraven behölls. Emulatorn kördes isolerat utan produktionsdata.
-
-Manuella Android-CI-byggen saknade miljö för main:s obligatoriska keystore-plugin. De förbereds nu med en disponibel QA-testnyckel, utan hemlighetsändringar eller borttagen plugin. Detta är inte Play-signering och får inte ersätta befintlig installation med annan signatur. Ny native QA-build ska köras efter push; signerad produktionsrelease är fortfarande öppen.
-
-Officiella Play-källor kontrollerade 2026-11-15 i `PLAY_DATA_SAFETY_REVIEW.md`. Utkast till policy/listning uppdaterade mot faktisk datahantering. Ansvarig, kontakt, URL, retention och färdig kontoradering återstår. Inget har publicerats eller driftsatts.
-
-Efter grön validate/rules på `3f3d63e`: gästlagring skyddas mot tyst tom återställning vid fel/skadad data, och Inställningar har bekräftad engångsstädning av exakta äldre omärkta backupnycklar. Inget har raderats på telefonen. 272 ordinarie tester + 10 storage + 6 migration + 9 emulatorfall = 297 verifierade automatiska fall; ny slutlig CI inväntas. Enhetsproven är nu kopplade till faktisk commit i QA-protokollet.
-
-**Användarbeslut:** Bygg inte mer nu; användaren ordnar bygge senare. QA-körning 43740485924 är cancelled. Ingen ny APK/release är verifierad. Fortsätt övrig utveckling och tester; beslutet pausar inte fasens övriga arbete.
-
-Kontoraderingens klientkedja är därefter implementerad bakom avstängd flagga: samtycke/färsk auth, pausad synk, beständig UID-spärr, serverkvitto före städning, skydd för sena writes, gäst/andra konton, omstart samt SDK-/PNG-/widgetstädning. Kontrolläsningar är flaggade för kompatibilitet med ännu ej verifierade produktionsregler. Tre verkliga lokala Auth/Firestore/Functions-test passerar; säkerhets-CI kör dem med Node 22. `ACCOUNT_DELETION_ACCEPTANCE.md` beskriver återstående nativa/produktionsgrindar. 297 ordinarie + 10 storage + 6 migration + 9 regler + 3 integration = 325 lokalt verifierade automatiska fall. Denna kod innebär inte att fysisk kontoradering 4.4 är klar.
-
-Användaren pekade på `C:\SL\google-services.json`. Läsande kontroll bekräftar projekt `smoke-less-75efa`, paket `com.smokeless.app`, Firestore `eur3` och avstängt Cloud Functions-API (`SERVICE_DISABLED`). Funktionen förbereds för närmaste region `europe-west1`; ingen hemlighet, API-aktivering, produktionsdriftsättning eller verklig radering är utförd.
-
-Kodcommit `1a413ad` och dokumentationshead `aea9a54` har verifierats gröna i validate/rules; kodmilstolpens callable-integrationer kördes med Node 22. Efter uttryckligt användargodkännande är serverdelen nu driftsatt och provad i `smoke-less-75efa`/`europe-west1`. Fakturering var redan aktiv; ingen betalplansändring gjordes. Befintliga granskade Firestore-regler driftsattes före funktionen och tillbakalästes med exakt matchning. Två nya syntetiska konton verifierade egen radering, kontoisolering, nekad återuppladdning med gammal token och idempotent återförsök; båda testkontona städades via egen callable. Två serverägda säkerhetslås behålls. Inga befintliga konton eller telefondata raderades. Appflaggan förblir avstängd; native-/tvåenhetsacceptans, extern väg, support och retention återstår. Se `ACCOUNT_DELETION_DEPLOYMENT.md`. Fasstatus är oförändrad 1/8 och 8/32.
-Nästa driftmilstolpe: återhämtningsverktyget kräver uttryckligt projekt och separat Admin-app, nekar blandade emulator-/produktionsmål och aktivt/ogiltigt lease samt utelämnar UID/okända sökvägar i diagnostik. Elva riktade återhämtningstest och samtliga 301 ordinarie tester passerar; TypeScript passerar. `SUPPORT_AND_RECOVERY.md` beskriver triage, privat identitetskontroll, säker återhämtning och rollback. En offentlig felrapportmall efterfrågar inga kontouppgifter. Ingen driftändring eller Android-build kördes. Namngiven supportansvarig, kontakt, retention och nativ övning saknas fortfarande, så 7.4 och fasstatus 1/8, 8/32 är oförändrade. Fas 26:s underlag förbereds inom fas 25; efterlanseringsresultat kan inte verifieras före lansering.
-
-**Status:** Pågår. 1/8 huvudpunkter (12,5 %) och 8/32 delpunkter (25 %) verifierade. Fysisk slutacceptans, radering och release är inte klara.
-
-1. [x] **Testplan (4/4)**
-   - [x] 1.1 Samla uppskjutna testfall från faser 8–17.
-   - [x] 1.2 Fastställ enhetsmatris.
-   - [x] 1.3 Dokumentera PASS/FAIL och testad commit.
-   - [x] 1.4 Prioritera blockerande fel.
+1. [ ] **Testplan (0/4)**
+   - [ ] 1.1 Samla uppskjutna testfall från faser 8–17.
+   - [ ] 1.2 Fastställ enhetsmatris.
+   - [ ] 1.3 Dokumentera PASS/FAIL och testad commit.
+   - [ ] 1.4 Prioritera blockerande fel.
 2. [ ] **Android-regression (0/4)**
    - [ ] 2.1 Testa onboarding och planer.
    - [ ] 2.2 Testa SOS, historik och statistik.
@@ -1519,16 +1489,16 @@ Nästa driftmilstolpe: återhämtningsverktyget kräver uttryckligt projekt och 
    - [ ] 4.2 Testa tvåenhetssynk och konflikter.
    - [ ] 4.3 Testa kontobyten.
    - [ ] 4.4 Testa kontoradering.
-5. [ ] **Säkerhet (3/4)**
-   - [x] 5.1 Granska Firestore-regler.
-   - [x] 5.2 Verifiera negativa behörighetstester.
-   - [x] 5.3 Granska datalagring och loggar.
+5. [ ] **Säkerhet (0/4)**
+   - [ ] 5.1 Granska Firestore-regler.
+   - [ ] 5.2 Verifiera negativa behörighetstester.
+   - [ ] 5.3 Granska datalagring och loggar.
    - [ ] 5.4 Åtgärda blockerande säkerhetsfel.
-6. [ ] **Play Store (1/4)**
+6. [ ] **Play Store (0/4)**
    - [ ] 6.1 Färdigställ integritetspolicy.
    - [ ] 6.2 Färdigställ Data safety.
    - [ ] 6.3 Färdigställ butikstexter och skärmbilder.
-   - [x] 6.4 Verifiera aktuell Play-policy.
+   - [ ] 6.4 Verifiera aktuell Play-policy.
 7. [ ] **Release (0/4)**
    - [ ] 7.1 Bygg signerad release.
    - [ ] 7.2 Verifiera release på Android.

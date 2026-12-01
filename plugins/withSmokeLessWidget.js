@@ -3,9 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 module.exports=function withSmokeLessWidget(config){
  const packageName=config.android?.package||'com.smokeless.app';
- if(!['com.smokeless.app','com.smokeless.app.deletionqa'].includes(packageName))throw Error('Unsupported widget package');
- const launchUri=packageName.endsWith('.deletionqa')?'Uri.parse("smokeless-deletionqa://")':'Uri.parse("smokeless://")';
+ if(!/^com\.smokeless\.app(?:\.(?:preview|deletionqa))?$/.test(packageName))throw Error('Unsupported widget application package');
  const providerName=packageName+'.SmokeLessWidgetProvider';
+ const displayName=packageName.endsWith('.preview')?'Smoke Less Preview':'Smoke Less';
+ const scheme=config.scheme||(packageName.endsWith('.deletionqa')?'smokeless-deletionqa':'smokeless');
+ if(!['smokeless','smokeless-preview','smokeless-deletionqa'].includes(scheme))throw Error('Unsupported widget URI scheme');
  config=withAndroidManifest(config,c=>{
   const app=c.modResults.manifest.application?.[0];
   if(!app)throw Error('Missing Android application manifest');
@@ -15,7 +17,7 @@ module.exports=function withSmokeLessWidget(config){
    c.modResults.manifest['uses-permission'].push({$:{'android:name':'android.permission.RECEIVE_BOOT_COMPLETED'}});
   }
   if(!app.receiver.some(r=>r.$?.['android:name']===providerName)){
-   app.receiver.push({$:{'android:name':providerName,'android:exported':'true','android:label':'Smoke Less'},'intent-filter':[{'action':[{$:{'android:name':'android.appwidget.action.APPWIDGET_UPDATE'}},{$:{'android:name':'android.intent.action.BOOT_COMPLETED'}},{$:{'android:name':'android.intent.action.DATE_CHANGED'}},{$:{'android:name':'android.intent.action.TIME_CHANGED'}},{$:{'android:name':'android.intent.action.TIMEZONE_CHANGED'}}]}],'meta-data':[{$:{'android:name':'android.appwidget.provider','android:resource':'@xml/smoke_less_widget_info'}}]});
+   app.receiver.push({$:{'android:name':providerName,'android:exported':'true','android:label':displayName},'intent-filter':[{'action':[{$:{'android:name':'android.appwidget.action.APPWIDGET_UPDATE'}},{$:{'android:name':'android.intent.action.BOOT_COMPLETED'}},{$:{'android:name':'android.intent.action.DATE_CHANGED'}},{$:{'android:name':'android.intent.action.TIME_CHANGED'}},{$:{'android:name':'android.intent.action.TIMEZONE_CHANGED'}}]}],'meta-data':[{$:{'android:name':'android.appwidget.provider','android:resource':'@xml/smoke_less_widget_info'}}]});
   }
   return c;
  });
@@ -132,7 +134,7 @@ class SmokeLessWidgetProvider : AppWidgetProvider() {
    }
    views.setTextViewText(R.id.smoke_less_widget_summary, summary)
    views.setContentDescription(R.id.smoke_less_widget_root, "Smoke Less. $summary. Tryck för att öppna appen.")
-   val launch = Intent(Intent.ACTION_VIEW, ${launchUri}).apply {
+   val launch = Intent(Intent.ACTION_VIEW, Uri.parse("${scheme}://")).apply {
     setPackage(context.packageName)
     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
    }
@@ -174,7 +176,7 @@ class SmokeLessWidgetProvider : AppWidgetProvider() {
  android:contentDescription="Smoke Less. Öppna appen för dagens framsteg."
  android:padding="20dp" android:background="@drawable/smoke_less_widget_background">
  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
- android:text="Smoke Less · Dagens framsteg" android:textColor="#B7F37C" android:textStyle="bold" android:textSize="18sp" />
+ android:text="${displayName} · Dagens framsteg" android:textColor="#B7F37C" android:textStyle="bold" android:textSize="18sp" />
  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
  android:id="@+id/smoke_less_widget_summary" android:layout_marginTop="8dp" android:text="Öppna appen för att se din dag"
  android:textColor="#FFFFFF" android:textSize="15sp" android:maxLines="3" android:ellipsize="end" />
