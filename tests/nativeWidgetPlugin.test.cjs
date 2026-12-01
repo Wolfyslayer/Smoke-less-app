@@ -9,7 +9,7 @@ test('widget plugin declares provider, launcher action and neutral privacy-safe 
  assert.match(plugin,/android\.appwidget\.action\.APPWIDGET_UPDATE/);
  assert.match(plugin,/SmokeLessWidgetProvider/);
  assert.match(plugin,/PendingIntent\.FLAG_IMMUTABLE/);
- assert.match(plugin,/const scheme=config.scheme\|\|'smokeless'/);
+ assert.match(plugin,/const scheme=config.scheme\|\|\(packageName.endsWith\('\.deletionqa'\)\?'smokeless-deletionqa':'smokeless'\)/);
  assert.match(plugin,/android:updatePeriodMillis="0"/);
  assert.match(plugin,/getSharedPreferences\("smokeless_widget_v1", Context\.MODE_PRIVATE\)/);
  assert.match(plugin,/prefs\.getBoolean\("enabled", false\)/);
