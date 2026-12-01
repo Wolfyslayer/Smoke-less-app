@@ -1,5 +1,11 @@
 # Smoke Less – masterplan för utveckling och lansering
 
+**Kompletterande online-QA 2026-11-17:** Två anslutna QA-emulatorer verifierade positiv postsynk, radering från sekundärklienten, spärr och återhämtning på primärklienten samt automatisk processomstart på båda. Raderad kontocache försvann och confirmed-markörer behölls. Kontrollkontots molndata och befintliga lokala cache samt primärklientens gästcache bevarades exakt. Se ACCOUNT_DELETION_TWO_DEVICE_QA.md. Full konflikt-/fel-/widgetmatris och fristående kandidatacceptans återstår.
+
+**Raderings-QA 2026-11-17:** Ett riktat offlinefall med två separata Android-emulatorer passerade: osynkade poster återuppladdades inte, kontobunden lokal städning och kall återhämtning fungerade, kontrollkontot och gästhistoriken bevarades. Nytt serverprov använder först giltiga klientskrivningar som positiv kontroll och verifierar därefter raderingslåsets avvisning i fyra samlingar. Se ACCOUNT_DELETION_TWO_DEVICE_QA.md. Online-/konflikt-/felmatris och slutlig fristående kandidat är öppna; inga fasta fasräknare eller publika flaggor ändras av detta riktade prov.
+
+**Riktad raderings-QA 2026-11-16:** I befintlig fas 25/PR #173 har en separat Android-debugapp med enbart lokala Firebase-demoemulatorer verifierat egen kontoradering och automatisk processomstart via **Starta om appen**. Andra kontots moln-/lokalhistorik och gästhistorik bevarades exakt. Verkliga omstarts-/återhämtningsfel rättades med regressionstester. Se ACCOUNT_DELETION_LOCAL_QA.md. Ingen publik flagga, Preview-APK, OTA eller webbdistribution aktiverades. Full matris och ny fristående kandidat är fortfarande öppna; fasta checklistor markeras inte färdiga av detta riktade prov.
+
 **Syfte:** Denna fil är projektets långsiktiga, versionshanterade facit för vad vi har beslutat att bygga, vad som återstår och vad som är klart. Läs den tillsammans med `AI_WORKFLOW.md` före varje AI-arbetspass. En fas = en PR. Den aktiva PR:ns fasta huvudchecklista och aktuella CI-resultat styr exakt färdigstatus; markera inte en fas klar i denna fil förrän den är mergad och verifierad.
 
 ## Teststrategi beslutad 2026-11-04
@@ -621,7 +627,7 @@ Verifiering: TypeScript och 344 ordinarie tester PASS, YAML för manuella workfl
 
 ---
 
-## Fas 28.0 – Profil, kontohantering och organiserade inställningar (PLANERAD)
+## Fas 28.0 – Profil, kontohantering och organiserade inställningar (PÅGÅR)
 
 **Beslut 2026-11-15:** Profilskärmen ska få en tydlig informationsarkitektur där kontouppgifter, den personliga rökstoppsresan, appinställningar, data/synk och information om appen ligger på rätt plats. Nuvarande `ProfileScreen.tsx` blandar länkar till plan, historik, hälsa, konto, synk, appinställningar, SOS och delning. `SettingsScreen.tsx` innehåller både planinställningar och apprelaterade inställningar (widget och påminnelser). Denna fas ska lösa kategoriseringen och minska onödig scroll, inte bara döpa om rubriker.
 
@@ -1580,7 +1586,7 @@ TypeScript och 218 tester passerar (202 ordinarie, 10 storage, 6 migration). Tes
 - Lägg inte till nya faser eller utöka fasta 8×4-checklistor för små förbättringar. Registrera nya idéer i backlog och avgör om de verkligen motiverar en separat fas.
 
 ## Princip för kommande faser
-- Fasordning: 16.1 → 16.2 → 16.3 → 16.4 → 16.5 → 16.6 → 16.7 → 17.0 (delningskort) → 18.0–22.0 (beteendestöd och långsiktig rökfrihet) → 23.0 (förenklad startsida) → 24.0 (vägledd onboarding) → 25.0 (slutlig QA/Play) → 26.0 (efter lansering) → 27.0 (premium UI/UX och teman) → 28.0 (profil och organiserade inställningar) → 29.0 (fristående Preview och OTA) → 30.0 (releasepolering) → 31.0 (Android E2E) → 32.0 (arkitektur och underhåll).
+- Fasordning: 16.1 → 16.2 → 16.3 → 16.4 → 16.5 → 16.6 → 16.7 → 17.0 (delningskort) → 18.0–22.0 (beteendestöd och långsiktig rökfrihet) → 23.0 (förenklad startsida) → 24.0 (vägledd onboarding) → 25.0 (slutlig QA/APK) → 26.0 (efter lansering) → 27.0 (premium UI/UX och teman) → 28.0 (profil och organiserade inställningar) → 29.0 (fristående Preview och OTA) → 30.0 (releasepolering) → 31.0 (Android E2E) → 32.0 (arkitektur och underhåll).
 - En fas = en PR med **fast åttapunktschecklista och fyra fasta delpunkter per huvudpunkt** (32 totalt). Räkna bara verifierat klart efter relevanta tester och CI.
 - Ändra inte fasens mål eller nämnare under arbetet utan uttryckligt beslut. Nya önskemål läggs i kommande fas eller backlog. Samla relaterade förbättringar i meningsfulla commits; undvik en PR per småfix.
 - Fas 25 är den slutliga manuella Android-/BrowserStack-/TalkBack-/Safe Area- och säkerhetsgrinden. Blockerande säkerhets- och datafel får aldrig skjutas upp.
