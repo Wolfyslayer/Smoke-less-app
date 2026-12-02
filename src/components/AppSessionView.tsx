@@ -109,14 +109,14 @@ export function AppSessionView({model}:{model:SessionModel}){
  if(!ready)return <View style={[s.root,{justifyContent:'center',alignItems:'center'}]}><ActivityIndicator color={C.lime}/></View>;
  // On a new device, an authenticated account may have no local profile yet.
  // Wait for the first cloud read before deciding that onboarding is needed.
- if(!p && accountUser && syncPhase!=='synced')return <AccountSyncGate phase={syncPhase} message={syncStatus} onRetry={model.retrySync}/>;
+ if(!p && accountUser && (syncPhase!=='synced'||model.applyingGoogleOnboarding))return <AccountSyncGate phase={syncPhase} message={syncStatus} onRetry={model.retrySync}/>;
 
  const authModal=<OnboardingAuthModal step={authPrompt}
  onEmail={()=>setAuthPrompt('email')}
  googleConfigured={!!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim()}
  googleBusy={model.accountBusy}
  hasEmailDraft={!!(model.accountEmail.trim()||model.accountPassword)}
- onGoogle={()=>{void model.googleAccountAction(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'','onboarding')}}
+ onGoogle={()=>{void model.googleAccountAction(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'','onboarding',p??undefined)}}
  onLater={()=>setAuthPrompt('benefits')}
  onDecline={()=>setAuthPrompt(null)}
  onBack={()=>{if(authPrompt==='email'){model.setAccountEmail('');model.setAccountPassword('');}setAuthPrompt('choice');}}

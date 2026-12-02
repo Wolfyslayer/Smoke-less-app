@@ -15,7 +15,8 @@ export async function signInWithGoogleCredential(idToken:string){
  const auth=client();
  if(auth.currentUser)throw Error('Du är redan inloggad. Logga ut innan du byter konto.');
  try{
-  await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+  const result=await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+  return result.user.uid;
  }catch(error){
   // Do not automatically link accounts or transfer history after a credential conflict.
   // The existing UID-scoped session and cloud sync remain the only data authority.
