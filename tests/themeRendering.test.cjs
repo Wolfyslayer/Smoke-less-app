@@ -50,6 +50,18 @@ test('zero-goal progress announces the actual cigarette count without a goal per
   assert.doesNotMatch(html,/dagsmålet använt|kvar av dagsmålet/);
  }
 });
+test('history only lists valid confirmed smoke-free days',()=>{
+ const {HistoryScreen}=load('src/screens/HistoryScreen.tsx');
+ const data={profile:null,cravings:[],entries:[{id:'one',at:'2026-11-02T12:00:00'}],checkins:[
+  {date:'2026-11-01',complete:true,smokeFree:true},
+  {date:'2026-11-02',complete:true,smokeFree:true},
+  {date:'2026-11-03',complete:false,smokeFree:false},
+ ]};
+ const html=themed('light',React.createElement(HistoryScreen,{data,clock:Date.parse('2026-11-04T12:00:00'),sorted:[],onRemove:()=>assert.fail()}));
+ assert.match(html,/Bekräftat rökfria dagar/);
+ assert.match(html,/1 november 2026/);
+ assert.doesNotMatch(html,/2 november 2026|3 november 2026/);
+});
 test('appearance choices and recoverable storage errors remain visible in both themes',()=>{
  for(const name of ['light','dark']){const html=themed(name,React.createElement(AppearanceSettings),{error:'Kunde inte spara utseendet.',saving:false});for(const text of ['System','Ljust','Mörkt','Kunde inte spara utseendet.'])assert(html.includes(text));assert(html.includes(palettes[name].danger));}
 });
@@ -64,7 +76,7 @@ test('plan, history, stats, settings, profile, benefits and onboarding render bo
   ['BackupScreen',{accountEmail:null,syncStatus:'Test',onGuestReset:noop,onOpenAccount:noop,onBack:noop}],
   ['PlanScreen',{profile,goal:10,todayReduction:2,confirmedDays:0,withinDays:0,planWeek:[],clock,onChangeProfile:noop}],
   ['RegisterScreen',{todayCount:0,goal:10,duration:'',sorted:[],today,onOpenRegister:noop,onOpenHistory:noop,onRemove:noop}],
-  ['HistoryScreen',{entries:[],sorted:[],onRemove:noop}],
+  ['HistoryScreen',{data,clock,sorted:[],onRemove:noop}],
   ['StatsScreen',{data,period:7,onPeriodChange:noop,clock,weekly:[0,0,0,0,0,0,0],todayCount:0,recentCravingsCount:0,cravingTriggers:[],cigaretteTriggers:[]}],
   ['SettingsScreen',{profile,goal:10,data,onChangeMode:noop,onChangeDailyTarget:noop}],
   ['ProfileScreen',{profile,accountEmail:null,todayCount:0,dailyGoal:10,onNavigate:noop}],
