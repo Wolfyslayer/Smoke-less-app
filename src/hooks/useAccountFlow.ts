@@ -1,6 +1,7 @@
+import {stageGoogleOnboarding} from '../onboardingGoogleHandoff';
 import {userMessage} from '../userMessage.cjs';
 import {useRef,useState,type Dispatch,type SetStateAction} from 'react';
-import type {Data} from '../domain';
+import type {Data,Profile} from '../domain';
 import type {Tab} from './useSessionNavigation';
 import type {LocalSessionStorage} from '../localSessionStorage';
 import * as account from '../authService';
@@ -29,14 +30,16 @@ export function useAccountFlow({sessionUser,verifyCurrentUid,data,setData,storag
 const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)return;setAccountBusy(true);try{await account.resetPassword(accountUser.email);showMessage('E-post skickad','Vi har skickat en länk för att ändra lösenordet till din kontoadress. Kontrollera även skräpposten.')}catch(error){showMessage('Kunde inte skicka mejl',userMessage(error,'Försök igen senare.'))}finally{setAccountBusy(false)}};
  const accountAction=async(action:'login'|'signup'|'reset'|'logout',origin:LoginOrigin='profile')=>{if(accountBusy)return;setAccountBusy(true);try{if(action==='logout')await account.signOut();else if(action==='reset'){if(!accountEmail.trim())throw Error('Ange din e-postadress först.');await account.resetPassword(accountEmail.trim());showMessage('E-post skickad','Om adressen finns får du instruktioner för återställning.')}else{if(!accountEmail.trim()||!accountPassword)throw Error('Fyll i e-post och lösenord.');if(action==='signup')await account.signUp(accountEmail.trim(),accountPassword);else {setLoginOrigin(origin);try{await account.signIn(accountEmail.trim(),accountPassword);}catch(error){setLoginOrigin(null);throw error;}}setAccountPassword('')}}catch(error){showMessage('Kunde inte genomföra åtgärden',userMessage(error,'Försök igen senare.'))}finally{setAccountBusy(false)}};
  const googleBusyRef=useRef(false);
- const googleAccountAction=async(webClientId:string,origin:LoginOrigin='profile')=>{
+ const googleAccountAction=async(webClientId:string,origin:LoginOrigin='profile',completedPlan?:Profile)=>{
   if(googleBusyRef.current||accountBusy||accountUser)return;
   googleBusyRef.current=true;
   setAccountBusy(true);
   setLoginOrigin(origin);
   try{
    const idToken=await requestGoogleIdToken(webClientId);
-   await account.signInWithGoogleCredential(idToken);
+   const signIn=account.signInWithGoogleCredential(idToken);
+   if(completedPlan)stageGoogleOnboarding(completedPlan,signIn.catch(()=>null));
+   await signIn;
    setAccountPassword('');
   }catch(error){
    setLoginOrigin(null);
