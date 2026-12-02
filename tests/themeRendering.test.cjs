@@ -62,9 +62,24 @@ test('history only lists valid confirmed smoke-free days',()=>{
  assert.match(html,/1 november 2026/);
  assert.doesNotMatch(html,/2 november 2026|3 november 2026/);
 });
-test('appearance choices and recoverable storage errors remain visible in both themes',()=>{
- for(const name of ['light','dark']){const html=themed(name,React.createElement(AppearanceSettings),{error:'Kunde inte spara utseendet.',saving:false});for(const text of ['System','Ljust','Mörkt','Kunde inte spara utseendet.'])assert(html.includes(text));assert(html.includes(palettes[name].danger));}
+test('appearance radios preserve the selected theme and send only explicit choices',()=>{
+ for(const name of ['light','dark']){
+  const changes=[];
+  capturedActions=[];
+  const html=themed(name,React.createElement(AppearanceSettings),{
+   mode:'system',error:'Kunde inte spara utseendet.',setMode:value=>changes.push(value)
+  });
+  assert.match(html,/Kunde inte spara utseendet/);
+  assert(html.includes(palettes[name].danger));
+  assert.equal(capturedActions.length,3);
+  assert.deepEqual(capturedActions.map(a=>[a.label,a.state.checked]),[['Ljust',false],['Mörkt',false],['System',true]]);
+  assert.deepEqual(changes,[]);
+  capturedActions[0].onPress();
+  assert.deepEqual(changes,['light']);
+  capturedActions=null;
+ }
 });
+
 test('plan, history, stats, settings, profile, benefits and onboarding render both themes without data writes',()=>{
  const noop=()=>assert.fail('Render must not invoke actions');
  const clock=Date.parse('2026-11-15T12:00:00Z'),today='2026-11-15';
