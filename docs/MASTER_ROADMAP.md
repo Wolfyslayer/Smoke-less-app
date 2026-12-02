@@ -37,6 +37,8 @@ Lokala påminnelser har ett eget huvudreglage som avbokar scheman men
 bevarar kategorival. Notisbehörighet visas från Android och läses om när
 appen återgår till förgrunden. Kategorier sparas direkt och giltiga tidsval sparas vid avslutad
 redigering. Avstämningar och risksituationer har separata Android-kanaler.
+Notistryck på Android öppnar Registrera för avstämning och SOS för
+risksituationer. Navigeringen väntar tills appsessionen är klar.
 Serverprenumerationer och fysisk leveransverifiering återstår.
 
 ## PR-ansvar granskat 2026-11-21

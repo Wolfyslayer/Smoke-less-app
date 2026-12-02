@@ -1,3 +1,4 @@
+import {useReminderNavigation} from '../hooks/useReminderNavigation';
 import {useWidgetNavigation} from '../hooks/useWidgetNavigation';
 import {AccountDeletionStatus} from './AccountDeletionStatus';
 import React,{useEffect,useRef,useState} from 'react';
@@ -30,6 +31,7 @@ export function AppSessionView({model}:{model:SessionModel}){
  const {ready,loadError,tab,clock,p,go,accountUser,syncStatus,syncPhase}=model;
  const widgetNavigationReady=ready&&!!p&&model.deletion.ready&&!loadError&&!showLogin&&authPrompt===null&&!model.dialog&&!model.registerOpen&&!model.accountBusy&&!model.migrationBusy&&!model.cloudPreviewBusy&&(tab!=='account'||(!model.accountEmail.trim()&&!model.accountPassword));
  useWidgetNavigation(widgetNavigationReady,go);
+ useReminderNavigation(widgetNavigationReady,go);
  useEffect(()=>{if(!model.deletion.ready){model.setDialog(null);model.setRegisterOpen(false);}},[model.deletion.ready]);
  const leaveLogin=()=>{
   if(model.accountEmail.trim()||model.accountPassword){
