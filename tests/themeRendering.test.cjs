@@ -199,3 +199,20 @@ test('feedback keeps the device preview behind opt-in and separates the beta sig
  try{assert.match(view(),/>web</);}
  finally{controlledStates=null;}
 });
+
+test('plan radio choices expose the current mode and only request a change when a different mode is tapped',()=>{
+ const {SettingsPlanSection}=load('src/screens/SettingsPlanSection.tsx');
+ const profile={mode:'reduce',baseline:12,packSize:20,packPrice:0,speed:'gentle',startAt:'2026-11-01T12:00:00Z',dailyTargetOverride:null};
+ const modes=[];
+ capturedActions=[];
+ try{
+  themed('dark',React.createElement(SettingsPlanSection,{profile,goal:10,onChangeMode:mode=>modes.push(mode),onChangeDailyTarget:()=>assert.fail()}));
+  const reduction=capturedActions.find(action=>action.label==='Minska gradvis');
+  const quit=capturedActions.find(action=>action.label==='Sluta helt');
+  assert.equal(reduction.state.checked,true);
+  assert.equal(quit.state.checked,false);
+  reduction.onPress();
+  quit.onPress();
+  assert.deepEqual(modes,['quit']);
+ }finally{capturedActions=null;}
+});
