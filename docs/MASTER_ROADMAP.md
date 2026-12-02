@@ -54,6 +54,10 @@ Förgrundskontroll är tidsbegränsad som startkontrollen. Godkänd migrering,
 serverpush och Android-acceptans återstår. Android-buildar hämtas via
 den privata betaportalen, som kontrollerar betabehörigheten.
 
+Feedback har grupperat rapportval, rapportfält och separat betakonto.
+Förhandsvisning av enhetsuppgifter visas vid aktivt tillval. Widgetvyn
+skiljer framsteg och integritet från genvägar och instruktioner.
+
 ## PR-ansvar granskat 2026-11-21
 
 PR #184 har använts som samlingsgren för den senaste UI-kandidaten och integrationer från tidigare faser. Dess stora diff omfattar därför flera fasers arbete. Varje fas behåller sin befintliga käll-PR och sina egna acceptansgrindar. Widgetarnas nya visuella polering ligger i fas 30/PR #182 och integreras i samlingsgrenen för kandidatbygget.

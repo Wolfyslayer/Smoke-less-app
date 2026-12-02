@@ -28,7 +28,7 @@ export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
  if(tab==='notifications')return <ReminderSettings/>;
  if(tab==='widgets')return <WidgetSettings data={data}/>;
  if(tab==='updates')return preview?<PreviewUpdateSettings prepareReload={prepareUpdateReload}/>:null;
- if(tab==='feedback')return preview?<Card style={{gap:10,padding:18}}><BetaFeedbackSettings/></Card>:null;
+ if(tab==='feedback')return preview?<BetaFeedbackSettings/>:null;
  return <View style={{gap:16}}>
   <SettingsGroup title="PERSONLIGA INSTÄLLNINGAR">
    <SettingsRow title="Utseende" description={modeLabel} icon={Palette} onPress={()=>onNavigate('appearance')}/>
@@ -36,7 +36,7 @@ export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
    <SettingsRow title="Android-widgetar" description="Innehåll och integritet på hemskärmen" icon={LayoutGrid} onPress={()=>onNavigate('widgets')} last/>
   </SettingsGroup>
   {preview&&<SettingsGroup title="APP OCH SUPPORT">
-   <SettingsRow title="Appuppdateringar" description="Sök efter nya Preview-versioner" icon={Download} onPress={()=>onNavigate('updates')}/>
+   <SettingsRow title="Appuppdateringar" description="Sök efter OTA-uppdateringar och öppna betaportalen" icon={Download} onPress={()=>onNavigate('updates')}/>
    <SettingsRow title="Feedback och felrapport" description="Rapportera ett problem eller föreslå en förbättring" icon={MessageSquare} onPress={()=>onNavigate('feedback')} last/>
   </SettingsGroup>}
  </View>;
@@ -63,11 +63,21 @@ function WidgetSettings({data}:{data:Data}){
   }finally{setWidgetBusy(false)}
  };
 
- return <Card style={{gap:10,padding:18}}>
-   <Text style={styles.muted}>Du väljer själv om dagens antal och mål får visas på hemskärmen. Lägg till widgeten från telefonens hemskärm när du har aktiverat den här.</Text>
-   <SettingsSwitch label="Visa dagens antal och mål i widgetar" value={widgetEnabled} disabled={widgetBusy} onValueChange={()=>void toggleWidget()}/>
-   <Text style={styles.muted}>Dagens framsteg finns som vanlig och kompakt widget. Registrera och SOS är genvägar som inte visar personliga uppgifter. Lägg till dem via telefonens widgetmeny. Registreringswidgeten öppnar appen; den sparar ingen cigarett automatiskt.</Text>
+ return <View style={{gap:16}}>
+  <Card>
+   <Text accessibilityRole="header" style={styles.heading}>Dagens framsteg</Text>
+   <SettingsSwitch label="Visa dagens antal och mål" value={widgetEnabled} disabled={widgetBusy} onValueChange={()=>void toggleWidget()}/>
+   <Text style={styles.muted}>Den vanliga och kompakta widgeten kan visa dagens antal och mål på hemskärmen när du tillåter det.</Text>
    {widgetMessage?<Text accessibilityLiveRegion="polite" style={styles.muted}>{widgetMessage}</Text>:null}
- </Card>;
+  </Card>
+  <Card>
+   <Text accessibilityRole="header" style={styles.heading}>Genvägar</Text>
+   <Text style={styles.muted}>Registrera och SOS öppnar motsvarande vy. Registreringsgenvägen sparar ingen cigarett automatiskt. Genvägarna visar inga personliga uppgifter.</Text>
+  </Card>
+  <Card>
+   <Text accessibilityRole="header" style={styles.heading}>Lägg till en widget</Text>
+   <Text style={styles.muted}>Håll ned på en tom plats på Androids hemskärm, öppna Widgetar och sök efter Smoke Less.</Text>
+  </Card>
+ </View>;
 }
-const createStyles=(C:ThemeColors)=>StyleSheet.create({muted:{fontSize:15,color:C.muted,lineHeight:23}});
+const createStyles=(C:ThemeColors)=>StyleSheet.create({heading:{fontSize:17,fontWeight:'700',color:C.text},muted:{fontSize:15,color:C.muted,lineHeight:23}});

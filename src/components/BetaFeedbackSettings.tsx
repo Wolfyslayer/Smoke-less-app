@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Platform, Text, TextInput } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import * as Application from 'expo-application';
 import { useThemeColors } from '../theme';
-import { AppButton } from './ui';
+import {Bug,MessageSquare} from 'lucide-react-native';
+import {SettingsChoiceRow,SettingsGroup} from './SettingsRows';
+import { AppButton,AppCard } from './ui';
 import { SettingsSwitch } from './SettingsSwitch';
 import { submitBetaReport, type ReportKind } from '../feedback/submitBetaReport';
 
@@ -60,26 +62,37 @@ export function BetaFeedbackSettings() {
     }
   }
 
-  return <>
-    <Text style={{ color: colors.muted }}>Skicka en rapport med e-post och lösenord från ditt godkända betakonto.</Text>
-    <AppButton title="Felrapport" secondary={kind !== 'bug'} disabled={busy} onPress={() => setKind('bug')} />
-    <AppButton title="Feedback" secondary={kind !== 'feedback'} disabled={busy} onPress={() => setKind('feedback')} />
-    <Text style={{ color: colors.text }}>Rubrik</Text>
-    <TextInput accessibilityLabel="Rubrik" style={inputStyle} value={title} onChangeText={setTitle} maxLength={120} editable={!busy} />
-    <Text style={{ color: colors.text }}>Beskrivning</Text>
-    <TextInput accessibilityLabel="Beskrivning" style={[inputStyle, { minHeight: 108, textAlignVertical: 'top' }]}
-      value={description} onChangeText={setDescription} multiline maxLength={limit} editable={!busy} />
-    <SettingsSwitch label="Bifoga enhetsuppgifter" value={includeDevice} disabled={busy} onValueChange={setIncludeDevice} />
-    <Text style={{ color: colors.muted }}>{info}</Text>
-    {description.length > limit && <Text style={{ color: colors.muted }}>Korta beskrivningen eller avmarkera enhetsuppgifterna.</Text>}
-    <Text style={{ color: colors.text }}>Betakontots e-postadress</Text>
-    <TextInput accessibilityLabel="Betakontots e-postadress" style={inputStyle} value={email} onChangeText={setEmail}
-      keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!busy} />
-    <Text style={{ color: colors.text }}>Betakontots lösenord</Text>
-    <TextInput accessibilityLabel="Betakontots lösenord" style={inputStyle} value={password} onChangeText={setPassword}
-      secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy} />
-    <AppButton title={busy ? 'Skickar…' : 'Skicka rapport'} onPress={() => void sendReport()}
-      disabled={busy || !title.trim() || !description.trim() || description.length > limit || !email.trim() || !password} />
-    {message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{message}</Text>}
-  </>;
+  return <View style={{gap:16}}>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Rapporttyp">
+      <SettingsGroup title="RAPPORTTYP">
+        <SettingsChoiceRow title="Felrapport" description="Något i appen fungerar inte" icon={Bug}
+          checked={kind==='bug'} disabled={busy} onPress={()=>setKind('bug')}/>
+        <SettingsChoiceRow title="Feedback" description="Dela ett förslag eller en synpunkt" icon={MessageSquare}
+          checked={kind==='feedback'} disabled={busy} onPress={()=>setKind('feedback')} last/>
+      </SettingsGroup>
+    </View>
+    <AppCard>
+      <Text style={{ color: colors.text }}>Rubrik</Text>
+      <TextInput accessibilityLabel="Rubrik" style={inputStyle} value={title} onChangeText={setTitle} maxLength={120} editable={!busy} />
+      <Text style={{ color: colors.text }}>Beskrivning</Text>
+      <TextInput accessibilityLabel="Beskrivning" style={[inputStyle, { minHeight: 108, textAlignVertical: 'top' }]}
+        value={description} onChangeText={setDescription} multiline maxLength={limit} editable={!busy} />
+      <SettingsSwitch label="Bifoga enhetsuppgifter" value={includeDevice} disabled={busy} onValueChange={setIncludeDevice} />
+      {includeDevice && info ? <Text style={{ color: colors.muted }}>{info}</Text> : null}
+      {description.length > limit && <Text style={{ color: colors.muted }}>Korta beskrivningen eller avmarkera enhetsuppgifterna.</Text>}
+    </AppCard>
+    <AppCard>
+      <Text accessibilityRole="header" style={{color:colors.text,fontWeight:'700'}}>Betakonto</Text>
+      <Text style={{color:colors.muted}}>Ett godkänt betakonto krävs för att skicka rapporten.</Text>
+      <Text style={{ color: colors.text }}>Betakontots e-postadress</Text>
+      <TextInput accessibilityLabel="Betakontots e-postadress" style={inputStyle} value={email} onChangeText={setEmail}
+        keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!busy} />
+      <Text style={{ color: colors.text }}>Betakontots lösenord</Text>
+      <TextInput accessibilityLabel="Betakontots lösenord" style={inputStyle} value={password} onChangeText={setPassword}
+        secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy} />
+      <AppButton title={busy ? 'Skickar…' : 'Skicka rapport'} onPress={() => void sendReport()}
+        disabled={busy || !title.trim() || !description.trim() || description.length > limit || !email.trim() || !password} />
+      {message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{message}</Text>}
+    </AppCard>
+  </View>;
 }

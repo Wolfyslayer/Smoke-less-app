@@ -189,3 +189,13 @@ test('reference statistics tabs reveal the existing data sections without modify
   assert.equal(JSON.stringify(data),before);
  }finally{controlledStates=null;capturedActions=null;}
 });
+
+test('feedback keeps the device preview behind opt-in and separates the beta sign-in',()=>{
+ const {BetaFeedbackSettings}=load('src/components/BetaFeedbackSettings.tsx');
+ const view=()=>themed('dark',React.createElement(BetaFeedbackSettings));
+ assert.match(view(),/Betakontots lösenord/);
+ assert.doesNotMatch(view(),/>web</);
+ controlledStates=[];controlledStates[7]=true;controlledIndex=0;
+ try{assert.match(view(),/>web</);}
+ finally{controlledStates=null;}
+});
