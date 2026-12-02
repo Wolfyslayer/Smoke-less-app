@@ -1,6 +1,4 @@
-// The same public project and row-level permissions used by the beta portal.
-const project = 'https://twbwxvtazortlxzxdvtt.supabase.co';
-const publishableKey = 'sb_publishable_oJgeQX7oAbsrK3v71KKEsQ_wlHrOHtz';
+import {betaPortalProject as project,betaPortalPublishableKey as publishableKey} from '../betaPortalConfig';
 
 export type ReportKind = 'bug' | 'feedback';
 type Report = { kind: ReportKind; title: string; description: string };

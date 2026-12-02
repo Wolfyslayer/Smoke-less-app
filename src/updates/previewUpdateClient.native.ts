@@ -1,3 +1,4 @@
+import {fetchPreviewOtaNotes} from './previewOtaNotes';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Linking} from 'react-native';
@@ -14,7 +15,7 @@ export function getPreviewUpdateService():PreviewUpdateService|null{
   const configProjectId=Constants.expoConfig?.extra?.eas?.projectId;
   const info={applicationId:app.applicationId??'',version:app.nativeApplicationVersion??'',build:Number(app.nativeBuildVersion),runtime:updates.runtimeVersion??'',channel:updates.channel??'',projectId:Constants.easConfig?.projectId??configProjectId??''};
   if(!updates.isEnabled||!validInstalledPreview(info)||info.projectId!==identity.preview.projectId||(configProjectId!==undefined&&configProjectId!==info.projectId))return service=null;
-  service=createPreviewUpdateService({info,now:Date.now,storage:AsyncStorage,checkOta:updates.checkForUpdateAsync,fetchOta:updates.fetchUpdateAsync,openUrl:url=>Linking.openURL(url),fetchManifest:async()=>{
+  service=createPreviewUpdateService({info,now:Date.now,storage:AsyncStorage,checkOta:updates.checkForUpdateAsync,fetchOta:updates.fetchUpdateAsync,fetchOtaNotes:fetchPreviewOtaNotes,openUrl:url=>Linking.openURL(url),fetchManifest:async()=>{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
    try{const response=await fetch(PREVIEW_MANIFEST_URL,{redirect:'error',signal:controller.signal});if(response.url!==PREVIEW_MANIFEST_URL)throw Error('Manifest redirected');if(response.status===404)return null;if(!response.ok)throw Error('Manifest unavailable');if(Number(response.headers.get('content-length'))>16384)throw Error('Manifest too large');const text=await response.text();if(text.length>16384)throw Error('Manifest too large');return JSON.parse(text);}finally{clearTimeout(timeout);}
   }});

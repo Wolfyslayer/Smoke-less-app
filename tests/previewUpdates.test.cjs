@@ -1,7 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const identity=require('../config/projectIdentity.json');
-function load(file,deps={}){const context={exports:{},URL,require:id=>{assert(id in deps,id);return deps[id]}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,context);return context.exports;}
-const manifest=load('src/updates/previewManifest.ts',{'../../config/projectIdentity.json':identity});const {createPreviewUpdateService,UPDATE_CHECK_KEY}=load('src/updates/previewUpdateService.ts',{'./previewManifest':manifest});
+function load(file,deps={},globals={}){const context={exports:{},URL,...globals,require:id=>{assert(id in deps,id);return deps[id]}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,context);return context.exports;}
+const notes=load('src/updates/previewOtaNotes.ts',{'../betaPortalConfig':{}});
+const manifest=load('src/updates/previewManifest.ts',{'../../config/projectIdentity.json':identity});const {createPreviewUpdateService,UPDATE_CHECK_KEY}=load('src/updates/previewUpdateService.ts',{'./previewManifest':manifest,'./previewOtaNotes':notes});
 const info={applicationId:identity.preview.package,projectId:identity.preview.projectId,channel:'preview',build:10,version:'6.0.0',runtime:'native-1'};
 const release={schemaVersion:2,platform:'android',channel:'preview',applicationId:info.applicationId,projectId:info.projectId,build:11,version:'6.0.1',runtime:'native-2',apkUrl:'https://github.com/Wolfyslayer/Smoke-less-app/releases/download/preview-build-11/SmokeLess-Preview-11.apk',sha256:'a'.repeat(64),certificateSha256:'b'.repeat(64),publishedAt:'1970-01-01T00:00:01.000Z',releaseNotes:'Förbättringar i Preview'};
 test('native update accepts a newer native runtime but rejects wrong identity, old build, expired or untrusted links',()=>{
@@ -32,4 +33,44 @@ test('no update and failed OTA download preserve history and remain recoverable'
  const none=setup({checkOta:async()=>({isAvailable:false}),fetchManifest:async()=>null});await none.service.check(true);
  assert.equal(none.service.getSnapshot().status,'ready');assert.equal(none.service.getSnapshot().otaAvailable,false);assert.equal(none.service.getSnapshot().nativeRelease,null);await none.service.download();assert.equal(none.calls.download,0);
  const failed=setup({fetchOta:async()=>{throw Error('provider secret detail')}});await failed.service.check(true);await failed.service.download();assert.equal(failed.service.getSnapshot().status,'ready');assert.equal(failed.service.getSnapshot().otaAvailable,true);assert(!failed.service.getSnapshot().message.includes('secret'));assert(failed.writes.every(key=>key===UPDATE_CHECK_KEY));
+});
+
+test('OTA notes belong to the offered Android ID and a changed download is rejected',async()=>{
+ const id='da12e56f-504f-403f-9905-c2497013aaad';
+ const lookedUp=[];
+ const {service}=setup({
+  checkOta:async()=>({isAvailable:true,manifest:{id}}),
+  fetchOtaNotes:async offered=>{lookedUp.push(offered);return {version:'1.0.0',notes:'Exact Android notes'};},
+  fetchOta:async()=>({isNew:true,manifest:{id:'3268979f-bce3-493f-98bd-c01a001daeba'}}),
+ });
+ await service.check(true);
+ assert.deepEqual(lookedUp,[id]);
+ assert.equal(service.getSnapshot().otaNotes.notes,'Exact Android notes');
+ await service.download('3268979f-bce3-493f-98bd-c01a001daeba');
+ assert.equal(service.getSnapshot().otaNotes.notes,'Exact Android notes');
+ await service.download(id);
+ assert.equal(service.getSnapshot().status,'ready');
+ assert.equal(service.getSnapshot().otaNotes,null);
+ assert.match(service.getSnapshot().message,/ändrades under hämtningen/);
+});
+
+test('public notes lookup rejects sibling OTA rows and only queries the fixed endpoint',async()=>{
+ const id='da12e56f-504f-403f-9905-c2497013aaad';
+ const otherId='3268979f-bce3-493f-98bd-c01a001daeba';
+ let rows=[{android_update_id:otherId,version:'1.0.0',notes:'Sibling update'}];
+ const {fetchPreviewOtaNotes}=load('src/updates/previewOtaNotes.ts',{'../betaPortalConfig':{
+  betaPortalProject:'https://example.test',betaPortalPublishableKey:'public-key',
+ }},{
+  AbortController,setTimeout,clearTimeout,fetch:async(url,options)=>{
+   const endpoint=new URL(url);
+   assert.equal(endpoint.origin,'https://example.test');
+   assert.equal(endpoint.pathname,'/rest/v1/beta_android_ota_changelog');
+   assert.equal(endpoint.searchParams.get('android_update_id'),'eq.'+id);
+   assert.equal(options.redirect,'error');
+   return {ok:true,json:async()=>rows};
+  },
+ });
+ assert.equal(await fetchPreviewOtaNotes(id),null);
+ rows=[{android_update_id:id,version:'1.0.0',notes:'Correct update'}];
+ assert.equal((await fetchPreviewOtaNotes(id)).notes,'Correct update');
 });
