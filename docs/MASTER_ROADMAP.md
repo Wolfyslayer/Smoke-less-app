@@ -33,6 +33,11 @@ tidigare revision finns och posterna skiljer sig behålls konfliktspärren.
 Android-acceptans på två enheter, inklusive offline, omstart och
 återanslutning, återstår.
 
+Lokala påminnelser har ett eget huvudreglage som avbokar scheman men
+bevarar kategorival. Notisbehörighet visas från Android och läses om när
+appen återgår till förgrunden. Automatisk sparning av kategorier,
+separata kanaler och serverprenumerationer återstår.
+
 ## PR-ansvar granskat 2026-11-21
 
 PR #184 har använts som samlingsgren för den senaste UI-kandidaten och integrationer från tidigare faser. Dess stora diff omfattar därför flera fasers arbete. Varje fas behåller sin befintliga käll-PR och sina egna acceptansgrindar. Widgetarnas nya visuella polering ligger i fas 30/PR #182 och integreras i samlingsgrenen för kandidatbygget.
