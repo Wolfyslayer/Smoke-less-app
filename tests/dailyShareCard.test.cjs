@@ -140,9 +140,10 @@ test('sharing rejects an approval invalidated by closing and reopening the previ
 test('profile overview keeps account text selectable and category rows accessible',()=>{
  const profile=fs.readFileSync('src/components/ProfileOverview.tsx','utf8');
  assert.match(profile,/selectable style=\{s.description\}/);
- assert.match(profile,/accessibilityRole="button" accessibilityLabel=\{category.title\}/);
- assert.ok(Number(profile.match(/row:\{minHeight:(\d+)/)[1])>=48,'category rows must preserve accessible touch targets');
- assert.match(profile,/rowTitle:\{[^}]*flexShrink:1/);
+ const rows=fs.readFileSync('src/components/SettingsRows.tsx','utf8');
+ assert.match(rows,/accessibilityRole="button" accessibilityLabel=\{title\}/);
+ assert.ok(Number(rows.match(/row:\{minHeight:(\d+)/)[1])>=48,'category rows must preserve accessible touch targets');
+ assert.match(rows,/copy:\{[^}]*minWidth:0/);
 });
 
 test('plan summary is one accessible full-width navigation target',()=>{

@@ -1,20 +1,19 @@
 import React from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
-import {ChevronRight,Cloud,Shield} from 'lucide-react-native';
+import {Cloud,Shield} from 'lucide-react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 import {AppCard,AppButton} from '../components/ui';
 import {LegacyRecoveryCleanup} from '../components/LegacyRecoveryCleanup';
 
 type Props={
  accountEmail:string|null;syncStatus:string;
- onGuestReset:()=>void;onOpenAccount:()=>void;onBack:()=>void;cloudActions?:React.ReactNode;onRetrySync?:()=>void;
+ onGuestReset:()=>void;onOpenAccount:()=>void;cloudActions?:React.ReactNode;onRetrySync?:()=>void;
 };
-export function BackupScreen({accountEmail,syncStatus,onGuestReset,onOpenAccount,onBack,cloudActions,onRetrySync}:Props){
+export function BackupScreen({accountEmail,syncStatus,onGuestReset,onOpenAccount,cloudActions,onRetrySync}:Props){
  const C=useThemeColors(); const s=useThemeStyles(createS);
 
  const loggedIn=accountEmail!==null;
  return <View style={s.screen}>
-  <Pressable accessibilityRole="button" accessibilityLabel="Tillbaka" accessibilityHint="Återgår till föregående vy" onPress={onBack} style={s.back}><ChevronRight size={18} color={C.lime} style={{transform:[{rotate:'180deg'}]}}/><Text style={s.link}>Tillbaka</Text></Pressable>
   <View style={s.heading}><Shield size={25} color={C.lime}/><Text style={s.title} accessibilityRole="header">Din historik</Text></View>
   <AppCard tone="surface" style={s.card}>
    <View style={s.heading}><Cloud size={22} color={C.lime}/><Text style={s.cardTitle} accessibilityRole="header">Molnsynkronisering</Text></View>

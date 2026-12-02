@@ -1,5 +1,24 @@
 # Smoke Less – masterplan för utveckling och lansering
 
+## Kandidatarbete från 2026-12-02
+
+Arbetet fortsätter i [PR #184](https://github.com/Wolfyslayer/Smoke-less-app/pull/184).
+Checklistorna i design- och funktionsdokumenten används för de nya
+acceptanskraven. Fas 32:s fasta 8 × 4 räknas separat.
+
+1. Gemensam UI och appövergripande förfining enligt [designen](PROFILE_SETTINGS_REDESIGN.md).
+2. Profil, kontovyer och separata inställningssidor enligt samma design.
+3. Rökfri dagsavstämning i Hem och Registrera, med synkad status och historik.
+4. Tillförlitliga notiser enligt [notiskraven](NOTIFICATION_RELIABILITY.md).
+5. Exakt ändringslogg, kontrollerad installation och omstart enligt [OTA-kraven](PREVIEW_UPDATE_UX.md).
+6. Samordnad backend-PR för nya push- och OTA-kontrakt där de behövs.
+7. Automatisk regression och fysisk Android-acceptans. Fysiska prov redovisas per kandidat.
+
+Kodmilstolpe: delade inställningsrader, profilens grupper och typade
+inställningsdestinationer. Notisklockan öppnar Notiser. Befintliga
+formulär och lagringstjänster används på de nya undersidorna.
+Fysisk kontroll av tema, textstorlek, TalkBack, tangentbord och Tillbaka återstår.
+
 ## PR-ansvar granskat 2026-11-21
 
 PR #184 har använts som samlingsgren för den senaste UI-kandidaten och integrationer från tidigare faser. Dess stora diff omfattar därför flera fasers arbete. Varje fas behåller sin befintliga käll-PR och sina egna acceptansgrindar. Widgetarnas nya visuella polering ligger i fas 30/PR #182 och integreras i samlingsgrenen för kandidatbygget.

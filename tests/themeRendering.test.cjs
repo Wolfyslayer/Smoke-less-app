@@ -101,7 +101,7 @@ test('selected bottom tabs use a round indicator without a filled selection rect
 
 test('compact reference header buttons retain working destinations and back behavior',()=>{
  const {ScreenHeader}=load('src/components/ScreenHeader.tsx');
- for(const [tab,label,destination] of [['home','Öppna appinställningar','settings'],['profile','Öppna appinställningar','settings'],['plan','Öppna min profil','profile']]){
+ for(const [tab,label,destination] of [['home','Öppna notiser','notifications'],['profile','Öppna appinställningar','settings'],['plan','Öppna min profil','profile']]){
   const calls=[];capturedActions=[];themed('dark',React.createElement(ScreenHeader,{tab,clock:Date.parse('2026-11-16T12:00:00Z'),onNavigate:value=>calls.push(value)}));assert.deepEqual(calls,[]);const action=capturedActions.find(a=>a.label===label);assert(action);action.onPress();assert.deepEqual(calls,[destination]);
  }
  let back=0;capturedActions=[];themed('light',React.createElement(ScreenHeader,{tab:'settings',clock:0,onNavigate:()=>assert.fail('Back should use the existing history'),onBack:()=>back++}));capturedActions.find(a=>a.label==='Tillbaka').onPress();assert.equal(back,1);capturedActions=null;

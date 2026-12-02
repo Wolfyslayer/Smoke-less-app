@@ -1,6 +1,8 @@
 import {useCallback,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 
-export type Tab='home'|'plan'|'register'|'stats'|'profile'|'account'|'sos'|'history'|'benefits'|'settings'|'backup'|'journey'|'about'|'plan-settings';
+export type SettingsTab='appearance'|'notifications'|'widgets'|'updates'|'feedback';
+
+export type Tab='home'|'plan'|'register'|'stats'|'profile'|'account'|'sos'|'history'|'benefits'|'settings'|'backup'|'journey'|'about'|'plan-settings'|SettingsTab;
 
 /**
  * Keep navigation history within the single Expo Router screen.
