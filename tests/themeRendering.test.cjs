@@ -137,6 +137,28 @@ test('data screen offers manual sync only when starting or retrying can help',()
  }
 });
 
+test('account security reveals its password field only after an eligible Google linking action',()=>{
+ const {AccountSecurityScreen}=load('src/screens/AccountSecurityScreen.tsx');
+ const noop=()=>assert.fail('Render must not invoke actions');
+ const props={email:'qa@example.invalid',hasPassword:true,hasGoogle:false,googleConfigured:true,onLinkGoogle:noop,onPasswordReset:noop,onDelete:noop};
+ const screen=()=>React.createElement(AccountSecurityScreen,props);
+ controlledStates=[];controlledIndex=0;capturedActions=[];
+ try{
+  themed('dark',screen());
+  assert(!capturedActions.some(a=>a.label==='Fortsätt med Google'));
+  capturedActions.find(a=>a.label==='Koppla Google till kontot').onPress();
+  controlledIndex=0;capturedActions=[];
+  themed('dark',screen());
+  assert.equal(capturedActions.find(a=>a.label==='Fortsätt med Google').disabled,true);
+  capturedActions.find(a=>a.label==='Avbryt').onPress();
+  assert.equal(controlledStates[0],false);
+  assert.equal(controlledStates[1],'');
+  controlledIndex=0;capturedActions=[];
+  themed('dark',React.createElement(AccountSecurityScreen,{...props,hasPassword:false,hasGoogle:true}));
+  assert(!capturedActions.some(a=>a.label==='Koppla Google till kontot'||a.label==='Skicka länk för lösenordsbyte'));
+ }finally{controlledStates=null;capturedActions=null;}
+});
+
 test('cloud data controls stay disabled while another account operation is active',()=>{
  const {AccountCloudActions}=load('src/components/AccountCloudActions.tsx');
  for(const state of [{busy:true},{migrationBusy:true},{cloudBusy:true}]){capturedActions=[];themed('light',React.createElement(AccountCloudActions,{busy:false,migrationBusy:false,cloudBusy:false,...state,result:null,onMigrate:()=>assert.fail(),onPreview:()=>assert.fail(),onImport:()=>assert.fail(),onInspect:()=>assert.fail()}));assert.equal(capturedActions.length,4);assert(capturedActions.every(action=>action.disabled));capturedActions=null;}

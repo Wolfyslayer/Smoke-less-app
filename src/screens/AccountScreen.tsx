@@ -1,19 +1,20 @@
 import React from 'react';
 import Constants from 'expo-constants';
 import {Pressable,Text,TextInput,View,StyleSheet} from 'react-native';
-import {UserRound,Shield} from 'lucide-react-native';
+import {UserRound,Shield,Cloud} from 'lucide-react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
+
+import {SettingsGroup,SettingsRow} from '../components/SettingsRows';
 
 type AccountUser={email?:string|null};
 type Props={
- deletionEnabled:boolean;onDeleteAccount:()=>void;
  accountUser:AccountUser|null;emailVerified:boolean;verificationBusy:boolean;accountBusy:boolean;
- cloudPreviewBusy:boolean;migrationBusy:boolean;
+ migrationBusy:boolean;
  accountMode:'login'|'signup';accountEmail:string;accountPassword:string;
  onVerification:(action:'send'|'refresh')=>void;
  onEmailChange:(value:string)=>void;
  onPasswordChange:(value:string)=>void;onAccountAction:(action:'login'|'signup'|'reset'|'logout')=>void;
- googleConfigured:boolean;onGoogleSignIn:()=>void;onLinkGoogle:()=>void;onToggleAccountMode:()=>void;onPasswordReset:()=>void;onOpenData:()=>void;
+ googleConfigured:boolean;onGoogleSignIn:()=>void;onToggleAccountMode:()=>void;onOpenSecurity:()=>void;onOpenData:()=>void;
 };
 const validEmail=(value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 function Card({children,style}:{children:React.ReactNode;style?:any}){
@@ -22,7 +23,7 @@ return <View style={[s.card,style]}>{children}</View>}
 function Btn({title,onPress,secondary=false,disabled=false}:{title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){
  const C=useThemeColors(); const s=useThemeStyles(createS);
 return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.button,secondary&&s.buttonSecondary,disabled&&{opacity:0.5}]}><Text style={[s.buttonText,secondary&&{color:C.white}]}>{title}</Text></Pressable>}
-export function AccountScreen({deletionEnabled,onDeleteAccount,accountUser,emailVerified,verificationBusy,accountBusy,cloudPreviewBusy,migrationBusy,accountMode,accountEmail,accountPassword,onVerification,onEmailChange,onPasswordChange,onAccountAction,googleConfigured,onGoogleSignIn,onLinkGoogle,onToggleAccountMode,onPasswordReset,onOpenData}:Props){
+export function AccountScreen({accountUser,emailVerified,verificationBusy,accountBusy,migrationBusy,accountMode,accountEmail,accountPassword,onVerification,onEmailChange,onPasswordChange,onAccountAction,googleConfigured,onGoogleSignIn,onToggleAccountMode,onOpenSecurity,onOpenData}:Props){
  const C=useThemeColors(); const s=useThemeStyles(createS);
 
  return <View style={{gap:20}}>
@@ -38,13 +39,7 @@ export function AccountScreen({deletionEnabled,onDeleteAccount,accountUser,email
    <Text style={{color:emailVerified?C.lime:C.warning,fontSize:15,fontWeight:'800'}}>{emailVerified?'✓ Verifierad e-postadress':'E-postadressen är inte verifierad'}</Text>
    {!emailVerified?<><Text style={s.muted}>Verifiera din e-postadress för att skydda åtkomsten till ditt konto. Öppna länken i mejlet och kontrollera sedan status här.</Text><Btn title={verificationBusy?'Vänta…':'Skicka verifieringsmejl'} secondary disabled={verificationBusy||accountBusy} onPress={()=>onVerification('send')}/><Btn title={verificationBusy?'Kontrollerar…':'Kontrollera verifiering'} secondary disabled={verificationBusy||accountBusy} onPress={()=>onVerification('refresh')}/></>:null}
   </View>
-  <View style={{gap:9,padding:13,borderRadius:14,backgroundColor:C.elevated,borderWidth:1,borderColor:C.border}}>
-   <Text style={s.cardTitle} accessibilityRole="header">Koppla Google till kontot</Text>
-   <Text style={s.muted}>Har du skapat kontot med e-post och lösenord? Koppla Google till samma konto utan att förlora historik. Verifiera med ditt nuvarande lösenord.</Text>
-   <TextInput accessibilityLabel="Nuvarande lösenord för Google-koppling" secureTextEntry autoCapitalize="none" autoComplete="current-password" placeholder="Nuvarande lösenord" placeholderTextColor={C.dim} value={accountPassword} onChangeText={onPasswordChange} style={s.input}/>
-   <Btn title={accountBusy?'Vänta…':'Koppla Google till mitt konto'} secondary disabled={accountBusy||!googleConfigured||!accountPassword} onPress={onLinkGoogle}/>
-   {!googleConfigured?<Text style={s.muted}>Google-inloggning är inte konfigurerad i den här appversionen.</Text>:null}
-  </View>
+
  </Card>:<Card style={{gap:14,padding:18}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={s.actionIcon}><Shield size={22} color={C.lime}/></View><View style={{flex:1,gap:4}}><Text style={s.cardTitle}>{accountMode==='login'?'Välkommen tillbaka':'Skapa ditt konto'}</Text><Text style={s.muted}>Spara din resa tryggt med molnsäkerhetskopiering.</Text></View></View>
   <TextInput accessibilityLabel="E-postadress" autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="E-postadress" placeholderTextColor={C.dim} value={accountEmail} onChangeText={onEmailChange} style={s.input}/>
@@ -58,15 +53,10 @@ export function AccountScreen({deletionEnabled,onDeleteAccount,accountUser,email
   <Btn title={accountMode==='login'?'Skapa ett nytt konto':'Jag har redan ett konto'} secondary disabled={accountBusy} onPress={()=>onToggleAccountMode()}/>
   <Pressable disabled={accountBusy||!validEmail(accountEmail)} onPress={()=>onAccountAction('reset')} accessibilityRole="button" accessibilityLabel="Återställ lösenord" accessibilityState={{disabled:accountBusy||!validEmail(accountEmail)}} style={{minHeight:48,justifyContent:"center",paddingVertical:5,alignSelf:'center',opacity:accountBusy||!validEmail(accountEmail)?0.5:1}}><Text style={s.link}>Glömt lösenord?</Text></Pressable>
  </Card>}
- {accountUser?<Card style={{gap:12,padding:18}}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={s.actionIcon}><Shield size={21} color={C.lime}/></View><View style={{flex:1,gap:3}}><Text style={s.cardTitle}>Kontosäkerhet</Text><Text style={s.muted}>Hantera åtkomsten till ditt konto.</Text></View></View>
-  <Text style={s.muted}>Vill du byta lösenord skickar vi en återställningslänk till {accountUser.email||'din registrerade e-postadress'}. Din historik påverkas inte.</Text>
-  <Btn title={accountBusy?'Skickar…':'Skicka länk för lösenordsbyte'} secondary disabled={accountBusy||!accountUser.email} onPress={onPasswordReset}/>
-  <View style={{height:1,backgroundColor:C.border}}/>
-  <Text style={s.cardTitle} accessibilityRole="header">Radera data och konto</Text>
-  {deletionEnabled?<><Text style={s.muted}>Radera ditt konto och tillhörande kontohistorik permanent. Gästhistorik och andra kontons aktiva historik behålls. Logga in på nytt först; läs bekräftelsen innan du fortsätter.</Text><Btn title="Radera konto och kontohistorik" secondary disabled={accountBusy||migrationBusy||cloudPreviewBusy} onPress={onDeleteAccount}/></>:<Text style={s.muted}>Kontoradering är inte tillgänglig just nu. Kontohistorik synkroniseras med molnet. Gästhistorik finns bara på enheten.</Text>}
-  <Btn title="Visa historik och synkronisering" secondary onPress={()=>onOpenData()}/>
- </Card>:null}
+ {accountUser?<SettingsGroup title="KONTOINSTÄLLNINGAR">
+  <SettingsRow title="Kontosäkerhet" description="Inloggningsmetoder, lösenord och kontoradering" icon={Shield} onPress={onOpenSecurity}/>
+  <SettingsRow title="Data och synkronisering" description="Hantera lokal historik och molndata" icon={Cloud} onPress={onOpenData} last/>
+ </SettingsGroup>:null}
  {!accountUser?<Card style={{gap:10,padding:17,borderColor:C.warning,backgroundColor:C.surface}}>
   <Text style={[s.cardTitle,{color:C.warning}]}>⚠️ Skydda din historik</Text>
   <Text style={s.muted}>Utan konto lagras din historik bara på den här enheten. Den kan försvinna om du avinstallerar appen eller byter telefon.</Text>

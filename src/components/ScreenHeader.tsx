@@ -6,7 +6,7 @@ import {JourneyLandscape} from './JourneyLandscape';
 import {BrandMark} from './BrandMark';
 import type {Tab} from '../hooks/useSessionNavigation';
 export type ScreenTab=Tab;
-const titles:Record<Tab,string>={home:'Smoke Less',plan:'Min plan',register:'Registrera',stats:'Statistik',profile:'Profil',account:'Mitt konto',sos:'SOS – Jag är röksugen',history:'Historik',benefits:'Kunskap och stöd',settings:'Appinställningar',backup:'Data och synkronisering',journey:'Min rökstoppsresa',about:'Om Smoke Less','plan-settings':'Anpassa min plan',appearance:'Utseende',notifications:'Notiser',widgets:'Android-widgetar',updates:'Appuppdateringar',feedback:'Feedback och felrapport'};
+const titles:Record<Tab,string>={home:'Smoke Less',plan:'Min plan',register:'Registrera',stats:'Statistik',profile:'Profil',account:'Mitt konto','account-security':'Kontosäkerhet',sos:'SOS – Jag är röksugen',history:'Historik',benefits:'Kunskap och stöd',settings:'Appinställningar',backup:'Data och synkronisering',journey:'Min rökstoppsresa',about:'Om Smoke Less','plan-settings':'Anpassa min plan',appearance:'Utseende',notifications:'Notiser',widgets:'Android-widgetar',updates:'Appuppdateringar',feedback:'Feedback och felrapport'};
 const subtitles:Partial<Record<Tab,string>>={home:'Din väg till ett rökfritt liv',plan:'Din personliga rökstoppsplan',register:'Följ dina registreringar',stats:'Följ din utveckling över tid',profile:'Ditt konto, din data och dina inställningar',sos:'Stöd när röksuget kommer',settings:'Anpassa Smoke Less efter dig'};
 const primary=['home','plan','register','stats','profile'];
 export function ScreenHeader({tab,clock,onNavigate,onBack}:{tab:Tab;clock:number;onNavigate:(tab:Tab)=>void;onBack?:()=>void}){

@@ -47,11 +47,10 @@ const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)re
    if(failure.kind!=='cancelled')showMessage('Kunde inte logga in med Google',failure.message);
   }finally{googleBusyRef.current=false;setAccountBusy(false)}
  };
- const linkGoogleAction=()=>{
+ const linkGoogleAction=(password:string)=>{
   if(!accountUser||accountBusy||googleBusyRef.current)return;
-  if(!accountPassword){showMessage('Verifiera ditt konto','Ange ditt nuvarande lösenord för att koppla Google.');return;}
+  if(!password){showMessage('Verifiera ditt konto','Ange ditt nuvarande lösenord för att koppla Google.');return;}
   const uid=accountUser.uid;
-  const password=accountPassword;
   ask('Koppla Google till ditt konto?','Ditt nuvarande lösenord verifieras innan Google kopplas till samma konto. Din historik behålls. Vill du fortsätta?',()=>{
    if(googleBusyRef.current||accountBusy||accountUidRef.current!==uid)return;
    googleBusyRef.current=true;setAccountBusy(true);
@@ -59,7 +58,6 @@ const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)re
     const token=await requestGoogleIdToken(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'');
     if(accountUidRef.current!==uid)throw Error('Kontot ändrades. Försök igen.');
     await account.linkGoogleToEmailAccount(token,password,uid);
-    setAccountPassword('');
     showMessage('Google är kopplat','Du kan nu logga in med Google på ditt befintliga konto. Historiken behålls.');
    }catch(error){const failure=googleSignInFailure(error);if(failure.kind!=='cancelled')showMessage('Kunde inte koppla Google',failure.message);}finally{googleBusyRef.current=false;setAccountBusy(false)}})();
   });

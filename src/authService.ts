@@ -13,3 +13,5 @@ export async function refreshEmailVerification():Promise<boolean>{unavailable();
 export async function signInWithGoogleCredential(_idToken:string):Promise<string>{return unavailable()}
 
 export async function linkGoogleToEmailAccount(_idToken:string,_password:string,_expectedUid:string):Promise<void>{unavailable()}
+
+export function getSignInMethods(_uid:string){return {hasPassword:false,hasGoogle:false};}

@@ -1,5 +1,7 @@
 import React from 'react';
 import {ProfileScreen} from '../screens/ProfileScreen';
+import {AccountSecurityScreen} from '../screens/AccountSecurityScreen';
+import {getSignInMethods} from '../authService';
 import {AccountScreen} from '../screens/AccountScreen';
 import {SettingsScreen} from '../screens/SettingsScreen';
 import {BackupScreen} from '../screens/BackupScreen';
@@ -19,7 +21,11 @@ export function AccountSettingsRoutes({model}:{model:SessionModel}){
   {tab==='journey'?<JourneyScreen profile={p} todayCount={todayCount} dailyGoal={goal} onNavigate={navigate}/>:null}
   {tab==='about'?<AboutScreen onNavigate={navigate}/>:null}
   {tab==='plan-settings'?<SettingsPlanSection profile={p} goal={goal} onChangeMode={onChangeMode} onChangeDailyTarget={changeDailyTarget}/>:null}
- {tab==='account'?<AccountScreen deletionEnabled={model.deletion.enabled} onDeleteAccount={model.deletion.request} accountUser={accountUser} emailVerified={emailVerified} verificationBusy={verificationBusy} accountBusy={accountBusy} cloudPreviewBusy={cloudPreviewBusy} migrationBusy={migrationBusy} accountMode={accountMode} accountEmail={accountEmail} accountPassword={accountPassword} onVerification={verificationAction} onEmailChange={setAccountEmail} onPasswordChange={setAccountPassword} onAccountAction={accountAction} googleConfigured={!!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim()} onGoogleSignIn={()=>googleAccountAction(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'','profile')} onLinkGoogle={linkGoogleAction} onToggleAccountMode={()=>setAccountMode(v=>v==='login'?'signup':'login')} onPasswordReset={sendSignedInPasswordReset} onOpenData={()=>go('backup')}/>:null}
+ {tab==='account'?<AccountScreen accountUser={accountUser} emailVerified={emailVerified} verificationBusy={verificationBusy} accountBusy={accountBusy} migrationBusy={migrationBusy} accountMode={accountMode} accountEmail={accountEmail} accountPassword={accountPassword} onVerification={verificationAction} onEmailChange={setAccountEmail} onPasswordChange={setAccountPassword} onAccountAction={accountAction} googleConfigured={!!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim()} onGoogleSignIn={()=>googleAccountAction(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'','profile')} onToggleAccountMode={()=>setAccountMode(v=>v==='login'?'signup':'login')} onOpenSecurity={()=>go('account-security')} onOpenData={()=>go('backup')}/>:null}
+ {tab==='account-security'&&accountUser?<AccountSecurityScreen key={accountUser.uid} email={accountUser.email}
+  {...getSignInMethods(accountUser.uid)} googleConfigured={!!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim()}
+  busy={accountBusy} deletionEnabled={model.deletion.enabled} deletionBusy={accountBusy||migrationBusy||cloudPreviewBusy}
+  onPasswordReset={sendSignedInPasswordReset} onLinkGoogle={linkGoogleAction} onDelete={model.deletion.request}/>:null}
 {tab==='backup'?<BackupScreen accountEmail={accountUser?accountUser.email||'':null} syncStatus={syncStatus} syncPhase={model.syncPhase} onGuestReset={requestGuestReset} onOpenAccount={()=>go('account')} onRetrySync={model.retrySync} cloudActions={<AccountCloudActions busy={accountBusy} migrationBusy={migrationBusy} cloudBusy={cloudPreviewBusy} result={cloudPreviewResult} onMigrate={requestGuestMigration} onPreview={previewCloud} onImport={requestCloudImport} onInspect={inspectCloudData}/>}/>:null}
  {tab==='settings'||tab==='appearance'||tab==='notifications'||tab==='widgets'||tab==='updates'||tab==='feedback'?<SettingsScreen data={data} tab={tab==='settings'?undefined:tab} onNavigate={navigate}/>:null}
  </>;

@@ -36,3 +36,9 @@ export async function linkGoogleToEmailAccount(idToken:string,password:string,ex
  await linkWithCredential(user,GoogleAuthProvider.credential(idToken));
  if(auth.currentUser?.uid!==expectedUid)throw Error('Kontot ändrades under Google-kopplingen.');
 }
+
+export function getSignInMethods(uid:string):{hasPassword:boolean;hasGoogle:boolean}{
+ const user=client().currentUser;
+ const methods=user?.uid===uid?user.providerData:[];
+ return {hasPassword:methods.some(provider=>provider.providerId==='password'),hasGoogle:methods.some(provider=>provider.providerId==='google.com')};
+}
