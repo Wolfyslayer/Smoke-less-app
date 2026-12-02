@@ -43,6 +43,7 @@ Tryck på en OTA-push går till Appuppdateringar och visar erbjudandet
 först när en ny kontroll matchar notisens exakta ID. Webb-PR #60
 innehåller kö och Expo-arbetare. Appen erbjuder frivillig registrering
 med godkänt betakonto och sparar en avregistreringsnyckel för installationen.
+Huvudreglaget initierar avregistrering och rensar visade appnotiser.
 Konfiguration, driftgodkännande och fysisk leveransverifiering återstår.
 Preview kan slå upp anteckningar med exakt erbjudet Android-uppdaterings-ID
 och jämför erbjudet ID med hämtad manifestidentitet. Webb-PR #58 lägger till

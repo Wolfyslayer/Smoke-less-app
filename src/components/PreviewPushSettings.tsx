@@ -1,3 +1,4 @@
+import {dismissPreviewPush} from '../notifications/dismissPreviewPush';
 import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Platform,Text,TextInput,View} from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -58,7 +59,7 @@ function PushControls({project,runtime,settings}:{project:string;runtime:string;
  const turnOff=async()=>{
   if(busy)return;
   setBusy(true);setActive(false);
-  try{await disablePreviewPush();setStatus('Push är avstängd.');}
+  try{await Promise.all([disablePreviewPush(),dismissPreviewPush()]);setStatus('Push är avstängd.');}
   catch{setStatus('Avregistrering väntar. Försök igen när du är online.');}
   finally{setBusy(false);}
  };

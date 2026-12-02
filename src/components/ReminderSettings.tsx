@@ -1,3 +1,5 @@
+import {disablePreviewPush} from '../notifications/previewPushClient';
+import {dismissPreviewPush} from '../notifications/dismissPreviewPush';
 import {PreviewPushSettings} from './PreviewPushSettings';
 import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -24,7 +26,11 @@ const service=createReminderService(AsyncStorage,{
   const current=await Notifications.getPermissionsAsync();
   return current.granted||(prompt&&current.canAskAgain&&(await Notifications.requestPermissionsAsync()).granted);
  },
- cancel:async id=>{if(Platform.OS!=='web')await Notifications.cancelScheduledNotificationAsync(id);},
+ cancel:async id=>{
+  if(Platform.OS==='web')return;
+  await Notifications.cancelScheduledNotificationAsync(id);
+  await Notifications.dismissNotificationAsync(id);
+ },
  scheduled:async()=>Platform.OS==='web'?[]:(await Notifications.getAllScheduledNotificationsAsync()).map(n=>n.identifier),
  schedule:async request=>{
   const channelId=request.identifier==='smokeless-risk-v2'?riskChannel:checkinChannel;
@@ -94,7 +100,15 @@ export function ReminderSettings(){
  const field=(key:typeof timeFields[number],label:string)=><TextInput accessibilityLabel={label} editable={ready&&!busy} keyboardType="number-pad" maxLength={2} value={times[key]}
   onChangeText={value=>setTimes(v=>({...v,[key]:value}))} onEndEditing={()=>void commitTimes()} style={styles.input}/>;
  const switchButton=(key:'checkin'|'risk'|'quiet',label:string)=><SettingsSwitch label={label} value={settings[key]} disabled={!ready||busy||Platform.OS==='web'} onValueChange={value=>void toggle(key,value)}/>;
- const changeMaster=(master:boolean)=>run(async()=>{await save({...settings,master},master);});
+ const changeMaster=(master:boolean)=>run(async()=>{
+  if(master){await save({...settings,master},true);return;}
+  const results=await Promise.allSettled([
+   save({...settings,master:false},false),disablePreviewPush(),dismissPreviewPush(),
+  ]);
+  if(results[0].status==='rejected')throw new ReminderError('Kunde inte stänga av alla lokala påminnelser. Försök igen.');
+  if(results[1].status==='rejected')throw new ReminderError('Lokala påminnelser är avstängda. Push avregistreras när appen kan ansluta igen.');
+  if(results[2].status==='rejected')throw new ReminderError('Notiser är avstängda. Redan visade notiser kunde inte tas bort.');
+ });
  const openSettings=()=>void Linking.openSettings().catch(()=>setStatus('Kunde inte öppna Android-inställningarna.'));
  return <View style={styles.card}>
   <Text accessibilityRole="header" style={styles.heading}>Påminnelser på den här enheten</Text>
