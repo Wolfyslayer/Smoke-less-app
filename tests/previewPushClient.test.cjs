@@ -11,13 +11,12 @@ function fixture(){
  const exports={};
  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/notifications/previewPushClient.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,{
   exports,AbortController,setTimeout,clearTimeout,
-  require:id=>id==='@react-native-async-storage/async-storage'?storage:{betaPortalProject:'https://test.invalid',betaPortalPublishableKey:'public'},
+  require:id=>id==='../feedback/betaEmailCode'?{verifyBetaCode:async()=> 'access'}:id==='@react-native-async-storage/async-storage'?storage:{betaPortalProject:'https://test.invalid',betaPortalPublishableKey:'public'},
   fetch:async(url,request)=>{
    const path=new URL(url).pathname;
    history.push({path,body:JSON.parse(request.body),authorized:!!request.headers.Authorization});
    if(offline||failActivation&&path.endsWith('/activate_beta_consumer_push'))throw Error('offline');
-   if(path==='/auth/v1/token')return Response.json({access_token:'access'});
-   if(path.endsWith('/allocate_beta_consumer_push'))return Response.json({install,key});
+    if(path.endsWith('/allocate_beta_consumer_push'))return Response.json({install,key});
    if(path.endsWith('/activate_beta_consumer_push'))assert([...values.values()][0].includes('"state":"pending"'));
    if(path.endsWith('/refresh_beta_consumer_push'))return Response.json(true);
    return new Response(null,{status:204});
@@ -45,4 +44,22 @@ test('a failed activation keeps a revocation key for recovery',async()=>{
  await assert.rejects(f.client.enablePreviewPush('test@example.invalid','password','ExpoPushToken[test]','a'.repeat(40),hours));
  await f.client.retryPendingPreviewPush();
  assert.equal(f.values.size,0);
+});
+
+test('email codes use existing accounts and are exchanged for a Supabase session',async()=>{
+ const exports={},calls=[];
+ vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/feedback/betaEmailCode.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{
+  exports,require:()=>({betaPortalProject:'https://test.invalid',betaPortalPublishableKey:'public'}),
+  fetch:async(url,request)=>{
+   calls.push([new URL(url).pathname,JSON.parse(request.body)]);
+   return Response.json({access_token:'access'});
+  },
+ });
+ await exports.requestBetaCode(' test@example.invalid ');
+ assert.equal(await exports.verifyBetaCode('test@example.invalid','bad'),null);
+ assert.equal(await exports.verifyBetaCode('test@example.invalid','123456'),'access');
+ assert.deepEqual(calls,[
+  ['/auth/v1/otp',{email:'test@example.invalid',create_user:false}],
+  ['/auth/v1/verify',{email:'test@example.invalid',token:'123456',type:'email'}],
+ ]);
 });

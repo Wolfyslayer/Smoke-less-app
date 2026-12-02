@@ -1,18 +1,14 @@
+import {verifyBetaCode} from './betaEmailCode';
 import {betaPortalProject as project,betaPortalPublishableKey as publishableKey} from '../betaPortalConfig';
 
 export type ReportKind = 'bug' | 'feedback';
 type Report = { kind: ReportKind; title: string; description: string };
 type Result = 'sent' | 'signIn' | 'notApproved';
 
-export async function submitBetaReport(email: string, password: string, report: Report): Promise<Result> {
+export async function submitBetaReport(email: string, code: string, report: Report): Promise<Result> {
   const headers = { apikey: publishableKey, 'Content-Type': 'application/json' };
-  const signIn = await fetch(project + '/auth/v1/token?grant_type=password', {
-    method: 'POST', headers, body: JSON.stringify({ email, password }),
-  });
-  if ([400, 401, 403, 422].includes(signIn.status)) return 'signIn';
-  if (!signIn.ok) throw Error('Beta authentication unavailable');
-  const { access_token: token } = await signIn.json();
-  if (typeof token !== 'string' || !token) throw Error('Missing beta access token');
+  const token=await verifyBetaCode(email,code);
+  if(!token)return 'signIn';
 
   const response = await fetch(project + '/rest/v1/beta_reports', {
     method: 'POST',

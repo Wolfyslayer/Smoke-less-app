@@ -20,7 +20,7 @@ test('an offline OTA check gives a recoverable error and can still open the fixe
  assert.equal(s.service.getSnapshot().status,'error');
  assert(!s.service.getSnapshot().message.includes('private provider'));
  await s.service.openNative();
- assert.deepEqual(s.calls.open,['https://wolfyslayer.online/download']);
+ assert.deepEqual(s.calls.open,['https://wolfyslayer.online/smoke-less/beta/']);
 });
 test('manifest publisher accepts only finished Preview artifacts',()=>{
  const {manifestFromBuild}=require('../scripts/publish-preview-manifest.cjs');const build={platform:'ANDROID',status:'FINISHED',buildProfile:'preview',distribution:'INTERNAL',updateChannel:{name:'preview'},app:{id:identity.preview.projectId},appIdentifier:identity.preview.package,appBuildVersion:'11',appVersion:'6.0.1',runtime:{version:'native-2'},artifacts:{applicationArchiveUrl:'https://expo.dev/artifacts/eas/example123.apk'}};assert.equal(manifestFromBuild(build).build,11);for(const patch of [{buildProfile:'production'},{status:'ERRORED'},{appIdentifier:identity.production.package},{updateChannel:{name:'production'}},{expirationDate:'2000-01-01T00:00:00Z'}])assert.throws(()=>manifestFromBuild({...build,...patch}));

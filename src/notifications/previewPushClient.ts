@@ -1,3 +1,4 @@
+import {verifyBetaCode} from '../feedback/betaEmailCode';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {betaPortalProject,betaPortalPublishableKey} from '../betaPortalConfig';
 
@@ -62,12 +63,11 @@ export const reconcilePreviewPush=(master:boolean,hours:PushHours,identity?:{run
  if(current!==true)await AsyncStorage.removeItem(storageKey);
  return current===true;
 });
-export const enablePreviewPush=(email:string,password:string,token:string,runtime:string,hours:PushHours)=>serialize(async()=>{
+export const enablePreviewPush=(email:string,code:string,token:string,runtime:string,hours:PushHours)=>serialize(async()=>{
+ const access=await verifyBetaCode(email,code);
+ if(!access)throw Error('Beta code verification failed');
  const existing=await read();
  if(existing)await revoke(existing);
- const session=await call('/auth/v1/token?grant_type=password',{email,password});
- const access=session?.access_token;
- if(typeof access!=='string'||!access)throw Error('Beta sign-in failed');
  const allocation=await rpc('allocate_beta_consumer_push',{},access);
  if(typeof allocation?.install!=='string'||!uuid.test(allocation.install)||typeof allocation?.key!=='string'||!uuid.test(allocation.key))throw Error('Invalid device allocation');
  const device:Device={install:allocation.install,key:allocation.key,state:'pending'};

@@ -1,3 +1,4 @@
+import {BetaCodeRequest} from './BetaCodeRequest';
 import React, { useRef, useState } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import * as Application from 'expo-application';
@@ -17,7 +18,7 @@ export function BetaFeedbackSettings() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [includeDevice, setIncludeDevice] = useState(false);
 
   const android = Platform.OS === 'android' ? Platform.constants : null;
@@ -35,13 +36,13 @@ export function BetaFeedbackSettings() {
 
   async function sendReport() {
     if (submitting.current || !title.trim() || !description.trim() ||
-        description.length > limit || !email.trim() || !password) return;
+        description.length > limit || !email.trim() || !code) return;
     submitting.current = true;
     setBusy(true);
     setMessage('');
-    setPassword('');
+    setCode('');
     try {
-      const result = await submitBetaReport(email.trim(), password, {
+      const result = await submitBetaReport(email.trim(), code, {
         kind, title: title.trim(), description: description.trim() + suffix,
       });
       if (result === 'sent') {
@@ -51,7 +52,7 @@ export function BetaFeedbackSettings() {
         setMessage('Rapporten har skickats.');
       } else {
         setMessage(result === 'signIn'
-          ? 'Kunde inte logga in. Kontrollera e-post och lösenord för ditt betakonto.'
+          ? 'Kunde inte logga in. Kontrollera e-post och koden från ditt mejl.'
           : 'Kontot behöver godkänd betaåtkomst för att skicka rapporter.');
       }
     } catch {
@@ -87,11 +88,12 @@ export function BetaFeedbackSettings() {
       <Text style={{ color: colors.text }}>Betakontots e-postadress</Text>
       <TextInput accessibilityLabel="Betakontots e-postadress" style={inputStyle} value={email} onChangeText={setEmail}
         keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!busy} />
-      <Text style={{ color: colors.text }}>Betakontots lösenord</Text>
-      <TextInput accessibilityLabel="Betakontots lösenord" style={inputStyle} value={password} onChangeText={setPassword}
-        secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy} />
+      <BetaCodeRequest email={email} disabled={busy}/>
+      <Text style={{ color: colors.text }}>Engångskod från mejlet</Text>
+      <TextInput accessibilityLabel="Engångskod från mejlet" style={inputStyle} value={code} onChangeText={setCode}
+        keyboardType="number-pad" autoComplete="one-time-code" maxLength={10} editable={!busy} />
       <AppButton title={busy ? 'Skickar…' : 'Skicka rapport'} onPress={() => void sendReport()}
-        disabled={busy || !title.trim() || !description.trim() || description.length > limit || !email.trim() || !password} />
+        disabled={busy || !title.trim() || !description.trim() || description.length > limit || !email.trim() || !code} />
       {message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>{message}</Text>}
     </AppCard>
   </View>;

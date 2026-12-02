@@ -1,3 +1,4 @@
+import {BetaCodeRequest} from './BetaCodeRequest';
 import {dismissPreviewPush} from '../notifications/dismissPreviewPush';
 import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Platform,Text,TextInput,View} from 'react-native';
@@ -14,11 +15,11 @@ export function PreviewPushSettings({settings}:{settings:ReminderSettings}){
 }
 function PushControls({project,runtime,settings}:{project:string;runtime:string;settings:ReminderSettings}){
  const C=useThemeColors();
- const [email,setEmail]=useState(''),[password,setPassword]=useState('');
+ const [email,setEmail]=useState(''),[code,setCode]=useState('');
  const [busy,setBusy]=useState(false),[active,setActive]=useState(false),[editing,setEditing]=useState(false),[status,setStatus]=useState('');
  const master=useRef(settings.master);
  master.current=settings.master;
- useEffect(()=>{if(!settings.master){setPassword('');setEditing(false);}},[settings.master]);
+ useEffect(()=>{if(!settings.master){setCode('');setEditing(false);}},[settings.master]);
  const hours=():PushHours=>({
   zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
   start_hour:settings.quiet?settings.quietStart:null,end_hour:settings.quiet?settings.quietEnd:null,
@@ -50,11 +51,11 @@ function PushControls({project,runtime,settings}:{project:string;runtime:string;
    if(!allowed){setStatus('Androids notisbehörighet behövs.');return;}
    const token=await Notifications.getExpoPushTokenAsync({projectId:project});
    if(!master.current)return;
-   await enablePreviewPush(email.trim(),password,token.data,runtime,hours());
+   await enablePreviewPush(email.trim(),code,token.data,runtime,hours());
    if(!master.current){await disablePreviewPush();return;}
    setActive(true);setEditing(false);
   }catch{setStatus('Kunde inte aktivera push. Kontrollera betakontot och försök igen.');}
-  finally{setPassword('');setBusy(false);}
+  finally{setCode('');setBusy(false);}
  };
  const turnOff=async()=>{
   if(busy)return;
@@ -71,9 +72,10 @@ function PushControls({project,runtime,settings}:{project:string;runtime:string;
   {!active&&!editing?<AppButton title="Aktivera uppdateringsnotiser" secondary disabled={busy||!settings.master} onPress={()=>setEditing(true)}/>:null}
   {editing&&settings.master?<View style={{gap:8}}>
    <TextInput style={input} accessibilityLabel="Betakontots e-postadress" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" editable={!busy}/>
-   <TextInput style={input} accessibilityLabel="Betakontots lösenord" value={password} onChangeText={setPassword} secureTextEntry editable={!busy}/>
-   <AppButton title="Aktivera med betakonto" disabled={busy||!email.trim()||!password} onPress={()=>void activate()}/>
-   <AppButton title="Avbryt" secondary disabled={busy} onPress={()=>{setEditing(false);setPassword('');}}/>
+   <BetaCodeRequest email={email} disabled={busy}/>
+   <TextInput style={input} accessibilityLabel="Engångskod från mejlet" value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={10} editable={!busy}/>
+   <AppButton title="Aktivera med betakonto" disabled={busy||!email.trim()||!code} onPress={()=>void activate()}/>
+   <AppButton title="Avbryt" secondary disabled={busy} onPress={()=>{setEditing(false);setCode('');}}/>
   </View>:null}
   {status?<Text accessibilityLiveRegion="polite" style={{color:C.textMuted}}>{status}</Text>:null}
  </AppCard>;
