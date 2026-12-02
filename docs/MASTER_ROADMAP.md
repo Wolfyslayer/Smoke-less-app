@@ -41,8 +41,9 @@ Notistryck på Android öppnar Registrera för avstämning och SOS för
 risksituationer. Navigeringen väntar tills appsessionen är klar.
 Tryck på en OTA-push går till Appuppdateringar och visar erbjudandet
 först när en ny kontroll matchar notisens exakta ID. Webb-PR #60
-innehåller kö och Expo-arbetare. Klientregistrering och fysisk
-leveransverifiering återstår.
+innehåller kö och Expo-arbetare. Appen erbjuder frivillig registrering
+med godkänt betakonto och sparar en avregistreringsnyckel för installationen.
+Konfiguration, driftgodkännande och fysisk leveransverifiering återstår.
 Preview kan slå upp anteckningar med exakt erbjudet Android-uppdaterings-ID
 och jämför erbjudet ID med hämtad manifestidentitet. Webb-PR #58 lägger till
 lookup-vyn. Publiceringsflödet verifierar att uppdaterings-ID:t sparades.

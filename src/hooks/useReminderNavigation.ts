@@ -14,6 +14,12 @@ export function useReminderNavigation(ready:boolean,onNavigate:(destination:Dest
  openPush.current=onPush;
  useEffect(()=>{
   if(Platform.OS!=='android')return;
+  Notifications.setNotificationHandler({
+   handleNotification:async ({request})=>{
+    const visible=!!reminderDestination(request)||!!previewPushUpdateId(request.trigger,request.content.data);
+    return {shouldShowBanner:visible,shouldShowList:visible,shouldPlaySound:visible,shouldSetBadge:false};
+   },
+  });
   const receive=(response:Notifications.NotificationResponse)=>{
    const {request,date}=response.notification;
    const destination=reminderDestination(request);
@@ -28,7 +34,7 @@ export function useReminderNavigation(ready:boolean,onNavigate:(destination:Dest
   const subscription=Notifications.addNotificationResponseReceivedListener(receive);
   const initial=Notifications.getLastNotificationResponse();
   if(initial)receive(initial);
-  return ()=>subscription.remove();
+  return ()=>{subscription.remove();Notifications.setNotificationHandler(null);};
  },[]);
  useEffect(()=>{
   if(!ready||!pending||('updateId' in pending&&!pushReady))return;

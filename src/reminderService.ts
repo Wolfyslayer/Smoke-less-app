@@ -1,7 +1,8 @@
 import {ReminderError,normalizeReminders,reminderDefaults,reminderIds,reminderRequests,type ReminderSettings} from './domain/reminders';
 type Storage={getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<unknown>;removeItem:(key:string)=>Promise<unknown>};
 type Notifications={permission:(prompt:boolean)=>Promise<boolean>;cancel:(id:string)=>Promise<unknown>;scheduled:()=>Promise<string[]>;schedule:(request:ReturnType<typeof reminderRequests>[number])=>Promise<unknown>};
-const key='smokeless:reminders:v2';
+export const REMINDER_SETTINGS_KEY='smokeless:reminders:v2';
+const key=REMINDER_SETTINGS_KEY;
 export function createReminderService(storage:Storage,notifications:Notifications){
  let pending:Promise<unknown>=Promise.resolve();
  const serial=<T>(action:()=>Promise<T>)=>{const result=pending.then(action,action);pending=result.catch(()=>{});return result;};

@@ -34,6 +34,7 @@ test('local reminders wait for session readiness and each occurrence is handled 
  };
  const notifications={
   DEFAULT_ACTION_IDENTIFIER:'default',
+  setNotificationHandler(){},
   addNotificationResponseReceivedListener:callback=>{listener=callback;return {remove(){}};},
   getLastNotificationResponse:()=>latest,
   clearLastNotificationResponse:()=>{latest=null;},

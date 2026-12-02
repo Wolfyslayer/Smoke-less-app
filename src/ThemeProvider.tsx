@@ -1,3 +1,4 @@
+import {refreshPreviewPush} from './notifications/previewPushResume';
 import React,{useEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {ActivityIndicator,AppState,View,useColorScheme} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,7 +17,10 @@ export function ThemeProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
   const updates=getPreviewUpdateService();
   if(!updates)return;
-  const check=()=>void updates.check().catch(()=>{});
+  const check=()=>{
+   void updates.check().catch(()=>{});
+   void refreshPreviewPush(updates.info).catch(()=>{});
+  };
   check();
   const subscription=AppState.addEventListener('change',state=>{if(state==='active')check();});
   return()=>subscription.remove();

@@ -1,3 +1,4 @@
+import {PreviewPushSettings} from './PreviewPushSettings';
 import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -112,6 +113,7 @@ export function ReminderSettings(){
   </>:null}
   {!ready&&<Pressable accessibilityRole="button" disabled={busy} onPress={()=>void read()} style={styles.button}><Text style={styles.link}>Läs inställningar igen</Text></Pressable>}
   <Text accessibilityLiveRegion="polite" style={styles.text}>{status}</Text>
+  {ready?<PreviewPushSettings settings={settings}/>:null}
   <Text style={styles.text}>Tiderna följer telefonens lokala tidszon. Reglage sparas direkt. En ändrad tid sparas när du lämnar fältet. Saknade registreringar används inte för att skicka fler notiser. Du kan också stänga av notiser i telefonens inställningar.</Text>
  </View>;
 }
