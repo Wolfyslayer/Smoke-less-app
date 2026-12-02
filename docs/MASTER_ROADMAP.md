@@ -42,7 +42,8 @@ risksituationer. Navigeringen väntar tills appsessionen är klar.
 Serverprenumerationer och fysisk leveransverifiering återstår.
 Preview kan slå upp anteckningar med exakt erbjudet Android-uppdaterings-ID
 och jämför erbjudet ID med hämtad manifestidentitet. Webb-PR #58 lägger till
-lookup-vyn. Publiceringsflödet, godkänd migrering och säker omstart återstår.
+lookup-vyn. Publiceringsflödet verifierar att uppdaterings-ID:t sparades.
+Godkänd migrering, säker omstart och Android-acceptans återstår.
 
 ## PR-ansvar granskat 2026-11-21
 
