@@ -61,3 +61,15 @@ test('existing v2 category preferences retain their master state without prompti
  assert.equal(view.active,1);
  assert.deepEqual(f.events,[]);
 });
+
+test('unscheduled legacy choices stay inactive when migrated to automatic saving',async()=>{
+ const saved={...defaults,risk:true};
+ delete saved.master;
+ const f=fixture({'smokeless:reminders:v2':JSON.stringify(saved)});
+ const {settings}=await f.service.read();
+ assert.equal(settings.master,false);
+ assert.equal(settings.risk,true);
+ await f.service.apply({...settings,riskHour:16});
+ assert.equal(f.active.size,0);
+ assert.ok(!f.events.includes('permission'));
+});

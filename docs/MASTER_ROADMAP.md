@@ -35,8 +35,9 @@ Android-acceptans på två enheter, inklusive offline, omstart och
 
 Lokala påminnelser har ett eget huvudreglage som avbokar scheman men
 bevarar kategorival. Notisbehörighet visas från Android och läses om när
-appen återgår till förgrunden. Automatisk sparning av kategorier,
-separata kanaler och serverprenumerationer återstår.
+appen återgår till förgrunden. Kategorier sparas direkt och giltiga tidsval sparas vid avslutad
+redigering. Avstämningar och risksituationer har separata Android-kanaler.
+Serverprenumerationer och fysisk leveransverifiering återstår.
 
 ## PR-ansvar granskat 2026-11-21
 

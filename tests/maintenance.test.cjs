@@ -17,6 +17,6 @@ test('reminder frequency is backward compatible and weekly is explicitly Monday'
  for(const [h,m] of [[24,0],[-1,0],[12,60],[12,1.5],[NaN,0]])assert.throws(()=>pattern('weekly',h,m));
 });
 test('reminder choices require explicit activation and preserve the weekly Monday pattern',()=>{
- const ui=fs.readFileSync('src/components/ReminderSettings.tsx','utf8');assert.match(ui,/SchedulableTriggerInputTypes.WEEKLY,weekday:2/);assert.match(ui,/await service.apply\(next\)/);assert.match(ui,/if\(lock.current\)return/);assert.match(ui,/requestPermissionsAsync/);
+ const ui=fs.readFileSync('src/components/ReminderSettings.tsx','utf8');assert.match(ui,/SchedulableTriggerInputTypes.WEEKLY,weekday:2/);assert.match(ui,/await service.apply\(next,prompt\)/);assert.match(ui,/if\(lock.current\)return/);assert.match(ui,/requestPermissionsAsync/);
  const routes=fs.readFileSync('src/components/ProgressScreenRoutes.tsx','utf8');assert.match(routes,/journey\.value\.phase==='maintenance'\?<MaintenanceSupport/);
 });
