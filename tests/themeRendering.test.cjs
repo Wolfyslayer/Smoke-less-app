@@ -42,6 +42,14 @@ test('shared controls, navigation, dialogs and SVG render with the chosen palett
   for(const [todayCount,dailyGoal] of [[0,0],[2,10],[15,10]]){const art=themed(name,React.createElement(DailyProgressShareArtwork,{todayCount,dailyGoal}));assert(art.includes(palettes[name].surface));assert(art.includes(palettes[name].accent));assert(art.includes('Dagens framsteg'));}
  }
 });
+test('zero-goal progress announces the actual cigarette count without a goal percentage',()=>{
+ for(const scale of [1,2]){
+  fontScale=scale;
+  const html=themed('dark',React.createElement(DailyProgressShareArtwork,{todayCount:2,dailyGoal:0}));
+  assert.match(html,/2 registrerade cigaretter idag/);
+  assert.doesNotMatch(html,/dagsmålet använt|kvar av dagsmålet/);
+ }
+});
 test('appearance choices and recoverable storage errors remain visible in both themes',()=>{
  for(const name of ['light','dark']){const html=themed(name,React.createElement(AppearanceSettings),{error:'Kunde inte spara utseendet.',saving:false});for(const text of ['System','Ljust','Mörkt','Kunde inte spara utseendet.'])assert(html.includes(text));assert(html.includes(palettes[name].danger));}
 });

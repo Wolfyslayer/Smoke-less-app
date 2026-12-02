@@ -18,6 +18,8 @@ Kodmilstolpe: delade inställningsrader, profilens grupper och typade
 inställningsdestinationer. Notisklockan öppnar Notiser. Befintliga
 formulär och lagringstjänster används på de nya undersidorna.
 Fysisk kontroll av tema, textstorlek, TalkBack, tangentbord och Tillbaka återstår.
+Framstegskortet visar faktiska registreringar när dagsmålet är noll.
+Direkt dagsavstämning, ångring och synk mellan enheter återstår.
 
 ## PR-ansvar granskat 2026-11-21
 
