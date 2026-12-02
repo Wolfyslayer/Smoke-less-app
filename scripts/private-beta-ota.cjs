@@ -46,11 +46,11 @@ function verifyRuntime(active, apk, hash, identity, certificate) {
 function publicationRecord(updates, checked) {
   const update = Array.isArray(updates) && updates.length === 1 ? updates[0] : null;
   if (!update || update.platform !== 'android' || update.runtimeVersion !== checked.runtime ||
-      update.gitCommitHash !== checked.source_commit || !uuid.test(update.group ?? '') ||
+      update.gitCommitHash !== checked.source_commit || !uuid.test(update.group ?? '') || !uuid.test(update.id ?? '') ||
       !Number.isFinite(Date.parse(update.createdAt))) {
     throw Error('EAS returned unexpected publication metadata');
   }
-  return { ...checked, eas_group_id: update.group, published_at: update.createdAt };
+  return { ...checked, eas_group_id: update.group, android_update_id: update.id, published_at: update.createdAt };
 }
 
 async function supabase(path, options = {}) {
@@ -106,8 +106,10 @@ async function verify(fingerprintFile, stateFile, apkFile) {
   const source_commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const commitMessage = execFileSync('git', ['log', '-1', '--format=%B', source_commit], { encoding: 'utf8' });
   const notes = resolveNotes(process.env.OTA_NOTES, commitMessage);
-  const already = await supabase(`beta_ota_updates?source_commit=eq.${source_commit}&runtime=eq.${hash}&select=eas_group_id`);
-  if (already.length && process.env.OTA_PUBLISH === 'true') throw Error('An OTA for this commit and runtime is already recorded');
+  const publish = process.env.OTA_PUBLISH === 'true';
+  const columns = publish ? 'eas_group_id,android_update_id' : 'eas_group_id';
+  const already = await supabase(`beta_ota_updates?source_commit=eq.${source_commit}&runtime=eq.${hash}&select=${columns}`);
+  if (already.length && publish) throw Error('An OTA for this commit and runtime is already recorded');
   writeFileSync(stateFile, JSON.stringify({
     source_commit, runtime: hash, apk_build: active.version_code, version: active.version, notes,
   }));
@@ -124,6 +126,10 @@ async function record(updateFile, stateFile) {
     headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify(entry),
   });
+  const [stored] = await supabase(`beta_ota_updates?eas_group_id=eq.${entry.eas_group_id}&select=android_update_id`);
+  if (stored?.android_update_id !== entry.android_update_id) {
+    throw Error('Website changelog did not record the exact Android update ID');
+  }
   console.log('Website changelog published');
 }
 
