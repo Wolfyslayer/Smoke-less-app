@@ -46,7 +46,8 @@ lookup-vyn. Publiceringsflödet verifierar att uppdaterings-ID:t sparades.
 Manuell sökning visar installationserbjudandet med Senare. En verifierad
 OTA ber Expo starta om när den aktiva sessionens skrivningar är klara.
 Förgrundskontroll är tidsbegränsad som startkontrollen. Godkänd migrering,
-serverpush och Android-acceptans återstår.
+serverpush och Android-acceptans återstår. Android-buildar hämtas via
+den privata betaportalen, som kontrollerar betabehörigheten.
 
 ## PR-ansvar granskat 2026-11-21
 

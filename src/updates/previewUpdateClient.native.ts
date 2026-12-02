@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {AppState,Linking} from 'react-native';
 import identity from '../../config/projectIdentity.json';
 import {createPreviewUpdateService,type PreviewUpdateService} from './previewUpdateService';
-import {PREVIEW_MANIFEST_URL,validInstalledPreview} from './previewManifest';
+import {validInstalledPreview} from './previewManifest';
 let service:PreviewUpdateService|null|undefined;
 export function getPreviewUpdateService():PreviewUpdateService|null{
  if(service!==undefined)return service;
@@ -18,10 +18,7 @@ export function getPreviewUpdateService():PreviewUpdateService|null{
   service=createPreviewUpdateService({info,now:Date.now,storage:AsyncStorage,checkOta:updates.checkForUpdateAsync,fetchOta:updates.fetchUpdateAsync,fetchOtaNotes:fetchPreviewOtaNotes,reload:async()=>{
    if(AppState.currentState!=='active')throw Error('App is not active');
    await updates.reloadAsync();
-  },openUrl:url=>Linking.openURL(url),fetchManifest:async()=>{
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
-   try{const response=await fetch(PREVIEW_MANIFEST_URL,{redirect:'error',signal:controller.signal});if(response.url!==PREVIEW_MANIFEST_URL)throw Error('Manifest redirected');if(response.status===404)return null;if(!response.ok)throw Error('Manifest unavailable');if(Number(response.headers.get('content-length'))>16384)throw Error('Manifest too large');const text=await response.text();if(text.length>16384)throw Error('Manifest too large');return JSON.parse(text);}finally{clearTimeout(timeout);}
-  }});
+  },openUrl:url=>Linking.openURL(url)});
   return service;
  }catch{return service=null;}
 }

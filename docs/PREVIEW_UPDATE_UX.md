@@ -2,12 +2,18 @@
 
 Owner request: notify when updates are available, show the exact changelog in a custom modal after manual checking, offer Installera uppdatering / Senare, download and automatically reload after explicit installation. Continue in PR #184 (candidate branch), not main; main owns private OTA publication workflow (#193–195).
 
-## Existing contracts and blockers
+## Candidate status
+
+- The in-app Android APK option opens the approved beta portal at `/download`. The app no longer checks the legacy public APK manifest. The portal remains responsible for authorization and signed downloads.
+- The OTA dialog uses the offered update ID, displays an explicit unavailable state for missing release notes, and waits for durable session data before requesting an Expo reload. Physical Preview acceptance is pending.
+- The exact changelog migration is in website PR #58. Production migration, push subscriptions and end-to-end rollout are pending.
+
+## Original audit and constraints
 - `src/updates/previewUpdateService.ts` currently discards the OTA manifest and only retains a boolean; download deliberately defers activation until next launch. Native client uses expo-updates and AsyncStorage; preview-only identity guard must remain. `config/buildVariants.cjs` uses fingerprint runtime and checkAutomatically NEVER. Do not change runtime or native dependencies unnecessarily.
 - Main's `scripts/private-beta-ota.cjs` records group ID, runtime, commit and notes in `beta_ota_updates` after EAS publication. Verify a trustworthy exact update-ID-to-group mapping (Android update ID, not merely newest changelog or runtime); if needed extend publication and a least-privilege read endpoint in a separate website PR. No service credentials in client. Never present unrelated notes. Missing notes: explicit unavailable state, retry; no fabricated changelog.
 - Existing native APK manifest uses old GitHub release URL; do not make private R2 APKs public or bypass beta authorization. New native APK must use approved website download flow, not OTA reload.
 
-## Acceptance (0/8, not implemented)
+## Acceptance (0/8 verified end to end)
 1. Preserve exact manifest identity and compatible Preview-only guard; handle rollback separately.
 2. Bind notes to exact Android OTA identity; validate bounded text, runtime, channel and project; safe unavailable state.
 3. Reuse existing startup check if present; add foreground/resume checks with throttling, single flight and retry. Local notification only when app executes a check, not guaranteed when killed. Respect OS permission, no repeated permission prompts, independent preference and persistent deduplication by update ID. Do not override reminder notification handlers. Owner subsequently requested closed-app delivery: plan server-originated visible push notifications for published updates; retain local checks as fallback. See NOTIFICATION_RELIABILITY.md.

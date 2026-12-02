@@ -17,7 +17,7 @@ function UpdateControls({service,prepareReload}:{service:PreviewUpdateService;pr
  const {dialog,setDialog,ask}=useConfirmationDialog();
  const mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
- const busy=state.status==='checking'||state.status==='downloading'||state.status==='reloading',release=state.nativeRelease;
+ const busy=state.status==='checking'||state.status==='downloading'||state.status==='reloading';
  const offer=()=>{
   const current=service.getSnapshot();
   if(!mounted.current||!current.otaAvailable||current.status!=='ready')return;
@@ -36,11 +36,11 @@ function UpdateControls({service,prepareReload}:{service:PreviewUpdateService;pr
   <AppButton title={state.status==='downloading'?'Hämtar…':busy?'Kontrollerar…':'Sök efter uppdateringar'} disabled={busy||state.status==='downloaded'} onPress={()=>void check()}/>
   {state.otaAvailable?<AppButton title="Hämta appuppdatering" secondary disabled={busy} onPress={offer}/>:null}
   {state.status==='downloaded'&&state.otaId&&prepareReload?<AppButton title="Starta om för att installera" secondary onPress={()=>void service.restart(prepareReload)}/>:null}
-  {release?<>
-   <Text style={{color:C.text}}>Ny Preview {release.version} · bygge {release.build}</Text>
-   <Text style={{color:C.textMuted}}>Publicerad: {new Date(release.publishedAt).toLocaleDateString('sv-SE')}</Text>
-   <Text style={{color:C.text}}>{release.releaseNotes}</Text>
-   <AppButton title="Ladda ner uppdatering" secondary disabled={busy} onPress={()=>ask(`Preview ${release.version} (bygge ${release.build})`,`${release.releaseNotes}\n\nNedladdningen öppnas från GitHub Releases. Android ber dig godkänna installationen. Behåll appens data; avinstallera inte för att uppdatera.`,()=>void service.openNative(),'Ladda ner uppdatering')}/>
-  </>:null}
+ </AppCard>
+ <AppCard>
+  <Text accessibilityRole="header" style={{fontSize:18,fontWeight:'700',color:C.text}}>Ny Android-build</Text>
+  <Text style={{color:C.textMuted}}>Tillgängliga APK-versioner visas i betaportalen. Nedladdning kräver ett godkänt betakonto och Android ber dig godkänna installationen.</Text>
+  <AppButton title="Öppna betaportalen" secondary disabled={busy}
+   onPress={()=>ask('Öppna betaportalen?','Portalen öppnas i webbläsaren. Logga in med ditt betakonto för att se tillgängliga versioner.',()=>void service.openNative(),'Öppna betaportalen')}/>
  </AppCard><ConfirmationDialog dialog={dialog} onClose={()=>setDialog(null)}/></>;
 }
