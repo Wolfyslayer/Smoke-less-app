@@ -20,7 +20,13 @@ formulär och lagringstjänster används på de nya undersidorna.
 Fysisk kontroll av tema, textstorlek, TalkBack, tangentbord och Tillbaka återstår.
 Framstegskortet visar faktiska registreringar när dagsmålet är noll.
 Historik och statistik använder samma beräkning för bekräftat rökfria dagar.
-Direkt dagsavstämning, ångring och synk mellan enheter återstår.
+Hem och Registrera har en gemensam rökfri avstämning i Sluta helt.
+Ångring och cigarettregistrering använder samma avstämning som tidigare.
+Kontosynk prövar ändringar mot observerad Firestore-revision, med lokalt
+kontobunden synkmetadata som följer kontots raderingsskydd. När ingen
+tidigare revision finns och posterna skiljer sig behålls konfliktspärren.
+Android-acceptans på två enheter, inklusive offline, omstart och
+återanslutning, återstår.
 
 ## PR-ansvar granskat 2026-11-21
 

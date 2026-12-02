@@ -46,7 +46,7 @@ export async function writeAccountScoped(storage:WriteStorage,uid:string|null,ke
 }
 export function isOwnedAccountKey(uid:string,key:string){
  if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid))throw new DeletionError('Ogiltigt konto-ID.');
- const preferences=['dashboard','journey','action-plans','guidance'].map(name=>`smokeless:${name}:v1:account:${encodeURIComponent(uid)}`);
+ const preferences=['dashboard','journey','action-plans','guidance','checkin-sync'].map(name=>`smokeless:${name}:v1:account:${encodeURIComponent(uid)}`);
  return key===`smoke-less-v6-account:${uid}`||preferences.includes(key)||key.startsWith(`smoke-less-v6-migration-backup:${uid}:`)||key.startsWith(`smoke-less-pre-cloud-import:v2:account:${uid}:`);
 }
 export async function purgeConfirmedAccount(storage:DeletionStorage,uid:string){

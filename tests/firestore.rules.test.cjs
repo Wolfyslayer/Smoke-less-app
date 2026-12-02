@@ -100,3 +100,19 @@ test('SOS cravings accept optional strategy outcomes and reject invalid fields',
   await assertFails(setDoc(doc(db(uid),cravingPath('bad-result')),{...base('bad-result'),helpful:'yes'}));
   await assertFails(setDoc(doc(db(uid),cravingPath('unknown')),{...base('unknown'),unknown:true}));
 });
+
+test('owners can undo a smoke-free check-in with exactly the next revision', async () => {
+  const date = '2026-12-02';
+  const checkinPath = `users/alice/checkins/${date}`;
+  const ref = doc(db('alice'), checkinPath);
+  await assertSucceeds(setDoc(ref, {
+    date, complete: true, smokeFree: true, schemaVersion: 1,
+    revision: 1, deleted: false, updatedAt: new Date()
+  }));
+  const undo = {complete: false, smokeFree: false, revision: 2};
+  await assertFails(updateDoc(doc(db('bob'), checkinPath), undo));
+  await assertSucceeds(updateDoc(ref, undo));
+  await assertFails(updateDoc(ref, {complete: true, smokeFree: true, revision: 2}));
+  const synced = await getDoc(doc(db('alice'), checkinPath));
+  assert.equal(synced.data().smokeFree, false);
+});

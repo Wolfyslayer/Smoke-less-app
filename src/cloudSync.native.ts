@@ -1,16 +1,30 @@
 import firestore from '@react-native-firebase/firestore';
 import {getAuth} from '@react-native-firebase/auth';
 import type {Data,Profile} from './domain';
-import {isCloudData, userDocumentPath} from './cloudSchema';
+import {isCloudCheckin,isCloudData, userDocumentPath} from './cloudSchema';
 import {readCloudSnapshot} from './cloudRead.native';
 import {previewMerge,canUpdateObservedPlan} from './syncMerge';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {assertAccountWritable} from './accountDeletionSafety';
+import {assertAccountWritable,writeAccountScoped} from './accountDeletionSafety';
 import {recordServerDeletion} from './cloudDeletion.native';
 import {accountDeletionRemoteEnabled} from './accountDeletionConfig';
 
-// Only a profile successfully observed during this app session can be updated.
-// The remote document is rechecked inside a transaction before any write.
+import {reconcileCheckins,sameCheckin,type CheckinVersion} from './checkinSync';
+
+async function readCheckinBaseline(key:string):Promise<Map<string,CheckinVersion>>{
+ const raw=await AsyncStorage.getItem(key);
+ const records:unknown=raw===null?[]:JSON.parse(raw);
+ if(!Array.isArray(records))throw new Error('Lokala synkversioner för avstämningar är ogiltiga.');
+ const versions=new Map<string,CheckinVersion>();
+ for(const record of records){
+  if(!isCloudCheckin(record?.checkin)||!Number.isSafeInteger(record.revision)||record.revision<1){
+   throw new Error('Lokal synkversion för avstämning är ogiltig.');
+  }
+  versions.set(record.checkin.date,record);
+ }
+ return versions;
+}
+// Profile writes still use a session-only baseline.
 const observedPlans = new Map<string,string>();
 let accountEpoch=0;
 /** Forget in-memory cloud baselines on account transitions. */
@@ -20,7 +34,7 @@ const fingerprint = (profile:Profile) => JSON.stringify(Object.fromEntries(Objec
 /**
  * Safe, additive synchronization: read server state, merge only when there
  * are no conflicts/tombstones, and create missing documents transactionally.
- * Never overwrites a remote document or silently resurrects deletions.
+ * Mutations require an observed version, checked again inside a transaction.
  */
 export async function syncCloudData(uid: string, local: Data): Promise<Data> {
   await assertAccountWritable(AsyncStorage,uid);
@@ -44,10 +58,15 @@ export async function syncCloudData(uid: string, local: Data): Promise<Data> {
   // a stale local plan from blocking all history synchronization.
   const canUpdatePlan = planChanged && canUpdateObservedPlan(known,remotePlan);
   const cloudOwnsPlan = planChanged && !canUpdatePlan;
-  const preview = previewMerge(
-    cloudOwnsPlan || canUpdatePlan ? {...local,profile:remotePlan} : local,
-    remote.data,
-  );
+  const baselineKey=`smokeless:checkin-sync:v1:account:${encodeURIComponent(uid)}`;
+  const observed=await readCheckinBaseline(baselineKey);
+  assertUser();
+  const checkins=reconcileCheckins(local,remote.data,remote.checkinRevisions,observed,Date.now());
+  const preview=previewMerge({
+    ...local,
+    profile:cloudOwnsPlan||canUpdatePlan?remotePlan:local.profile,
+    checkins:checkins.comparable,
+  },remote.data);
   if (!preview.safeToApply) {
     const types=[...new Set(preview.conflicts.map(conflict=>conflict.collection))].join(', ');
     throw new Error('Lokal historik och molnhistorik skiljer sig ('+types+'). Automatisk synkronisering pausad för att undvika överskrivning.');
@@ -66,7 +85,7 @@ export async function syncCloudData(uid: string, local: Data): Promise<Data> {
   };
   addMissing('entries',local.entries as unknown as Record<string,unknown>[],remote.data.entries as unknown as Record<string,unknown>[],v=>String(v.id));
   addMissing('cravings',local.cravings as unknown as Record<string,unknown>[],remote.data.cravings as unknown as Record<string,unknown>[],v=>String(v.id));
-  addMissing('checkins',local.checkins as unknown as Record<string,unknown>[],remote.data.checkins as unknown as Record<string,unknown>[],v=>String(v.date));
+  addMissing('checkins',checkins.comparable as unknown as Record<string,unknown>[],remote.data.checkins as unknown as Record<string,unknown>[],v=>String(v.date));
   if (canUpdatePlan && localPlan && remotePlan) {
     assertUser();
     const planDoc=base.collection('settings').doc('plan');
@@ -100,11 +119,39 @@ export async function syncCloudData(uid: string, local: Data): Promise<Data> {
       });
     }));
   }
+  const updated=new Map<string,CheckinVersion>();
+  for(const {checkin,expected} of checkins.writes){
+    assertUser();
+    const target=base.collection('checkins').doc(checkin.date);
+    const version=await writeStage('uppdatera avstämning',()=>db.runTransaction(async transaction=>{
+      const current=await transaction.get(target);
+      const raw=current.data();
+      if(!raw||raw.schemaVersion!==1||raw.deleted!==false||raw.revision!==expected.revision||
+         !sameCheckin({date:raw.date,complete:raw.complete,smokeFree:raw.smokeFree},expected.checkin)){
+        throw new Error('Avstämningen ändrades på en annan enhet. Försök igen.');
+      }
+      assertUser();
+      const revision=expected.revision+1;
+      transaction.set(target,{...checkin,schemaVersion:1,revision,deleted:false,updatedAt:firestore.FieldValue.serverTimestamp()});
+      return {checkin,revision};
+    }));
+    updated.set(checkin.date,version);
+  }
+  for(const checkin of checkins.comparable){
+    if(!remote.checkinRevisions.has(checkin.date))checkins.baseline.set(checkin.date,{checkin,revision:1});
+  }
+  for(const [date,version] of updated)checkins.baseline.set(date,version);
+  assertUser();
+  const baseline=[...checkins.baseline.values()].sort((a,b)=>a.checkin.date.localeCompare(b.checkin.date));
+  const previous=[...observed.values()].sort((a,b)=>a.checkin.date.localeCompare(b.checkin.date));
+  if(JSON.stringify(baseline)!==JSON.stringify(previous)){
+    await writeAccountScoped(AsyncStorage,uid,baselineKey,JSON.stringify(baseline));
+  }
   assertUser();
   const finalPlan=canUpdatePlan?localPlan:preview.merged.profile;
   if(finalPlan) observedPlans.set(uid,fingerprint(finalPlan));
   else observedPlans.delete(uid);
-  return {...preview.merged,profile:finalPlan};
+  return {...preview.merged,profile:finalPlan,checkins:preview.merged.checkins.map(checkin=>updated.get(checkin.date)?.checkin??checkin)};
 }
 
 /** Subscribe to server changes in all four account collections.

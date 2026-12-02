@@ -6,7 +6,7 @@ import {PlusCircle,LifeBuoy,ArrowUpRight} from 'lucide-react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 import {dayKey,type Data} from '../domain';
 
-type Props={maintenancePanel?:React.ReactNode;journeyPanel?:React.ReactNode;uid:string|null;clock:number;data:Data;goal:number;todayCount:number;duration:string;weekly:number[];today:string;onRegister:()=>void;onSOS:()=>void;onPlan:()=>void;onHistory:()=>void;onStats:()=>void;onConfirmToday:()=>void};
+type Props={smokeFreeCheckin?:React.ReactNode;maintenancePanel?:React.ReactNode;journeyPanel?:React.ReactNode;uid:string|null;clock:number;data:Data;goal:number;todayCount:number;duration:string;weekly:number[];today:string;onRegister:()=>void;onSOS:()=>void;onPlan:()=>void;onHistory:()=>void;onStats:()=>void;onConfirmToday:()=>void};
 function Card({children,style}:{children:React.ReactNode;style?:any}){
  const styles=useThemeStyles(createStyles);
 return <View style={[styles.card,style]}>{children}</View>}
@@ -16,7 +16,7 @@ return <Text style={styles.label}>{children}</Text>}
 function Tile({icon:Icon,title,onPress,featured=false}:{icon:any;title:string;onPress:()=>void;featured?:boolean}){
  const C=useThemeColors(); const styles=useThemeStyles(createStyles);
 return <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({pressed})=>[styles.tile,featured&&styles.primaryTile,pressed&&{opacity:.85}]}><Icon color={featured?C.onAccent:C.background} size={24}/><View style={{flex:1,gap:3}}><Text style={[styles.tileText,{color:featured?C.onAccent:C.background}]}>{title}</Text><Text style={{color:featured?C.onAccent:C.background,fontSize:12,flexShrink:1}}>{featured?'Öppna registreringen':'Andning och stöd direkt'}</Text></View></Pressable>}
-export function HomeScreen({maintenancePanel,journeyPanel,uid,clock,data,goal,todayCount,duration,weekly,today,onRegister,onSOS,onPlan,onHistory,onStats,onConfirmToday}:Props){
+export function HomeScreen({smokeFreeCheckin,maintenancePanel,journeyPanel,uid,clock,data,goal,todayCount,duration,weekly,today,onRegister,onSOS,onPlan,onHistory,onStats,onConfirmToday}:Props){
  const C=useThemeColors();
  const styles=useThemeStyles(createStyles);
 
@@ -55,6 +55,7 @@ export function HomeScreen({maintenancePanel,journeyPanel,uid,clock,data,goal,to
      :'Du följer dina vanor steg för steg. Varje registrering hjälper dig framåt.';
  return <View style={styles.screen}>
   <DashboardOverview uid={uid} clock={clock} data={data} duration={duration} weekly={weekly} actions={<View style={styles.grid}><Tile icon={PlusCircle} title="Registrera" featured onPress={onRegister}/><Tile icon={LifeBuoy} title="SOS · Jag är röksugen" onPress={onSOS}/></View>} goalCard={maintenancePanel??<DailyProgressShareArtwork todayCount={todayCount} dailyGoal={goal}/>}/>
+  {smokeFreeCheckin}
   <Text style={styles.muted}>{encouragement}</Text>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:supportOpen}} onPress={()=>setSupportOpen(v=>!v)} style={styles.recoveryLink}><Text style={styles.link}>{supportOpen?'Dölj stöd och fördjupning':'Stöd och fördjupning'}</Text></Pressable>
   {supportOpen?<View style={{gap:16}}>
@@ -82,7 +83,7 @@ export function HomeScreen({maintenancePanel,journeyPanel,uid,clock,data,goal,to
 
 
   </View>:null}
-  {!maintenancePanel?<Card><Label>DAGLIG AVSTÄMNING</Label><Text style={styles.cardTitle}>{checkin?'Dagen är avstämd':'Har du registrerat alla dagens cigaretter?'}</Text>{!checkin?<Pressable accessibilityRole="button" accessibilityLabel="Bekräfta dagens registreringar" accessibilityHint="Markerar dagens registreringar som avstämda" onPress={onConfirmToday} style={styles.button}><Text style={styles.buttonText}>Bekräfta dagens registreringar</Text></Pressable>:<Text style={styles.muted}>{checkin.smokeFree?'Bekräftat rökfri dag':'Registreringarna är bekräftade'}</Text>}</Card>:null}
+  {!maintenancePanel&&!smokeFreeCheckin?<Card><Label>DAGLIG AVSTÄMNING</Label><Text style={styles.cardTitle}>{checkin?'Dagen är avstämd':'Har du registrerat alla dagens cigaretter?'}</Text>{!checkin?<Pressable accessibilityRole="button" accessibilityLabel="Bekräfta dagens registreringar" accessibilityHint="Markerar dagens registreringar som avstämda" onPress={onConfirmToday} style={styles.button}><Text style={styles.buttonText}>Bekräfta dagens registreringar</Text></Pressable>:<Text style={styles.muted}>{checkin.smokeFree?'Bekräftat rökfri dag':'Registreringarna är bekräftade'}</Text>}</Card>:null}
  </View>;
 }
 const createStyles=(C:ThemeColors)=>StyleSheet.create({

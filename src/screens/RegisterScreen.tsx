@@ -5,6 +5,7 @@ import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 import {dayKey,type Cigarette} from '../domain';
 
 type Props={
+ smokeFreeCheckin?:React.ReactNode;
  todayCount:number;goal:number;duration:string;sorted:Cigarette[];today:string;
  last:Cigarette|undefined;onOpenRegister:()=>void;onOpenHistory:()=>void;onRemove:(id:string)=>void;
 };
@@ -13,17 +14,18 @@ function Button({title,onPress,secondary=false,disabled=false}:{title:string;onP
 
  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[styles.button,secondary&&styles.buttonSecondary,(pressed||disabled)&&{opacity:disabled?.4:.8}]}><Text style={[styles.buttonText,secondary&&{color:C.white}]}>{title}</Text></Pressable>;
 }
-export function RegisterScreen({todayCount,goal,duration,sorted,today,last,onOpenRegister,onOpenHistory,onRemove}:Props){
+export function RegisterScreen({smokeFreeCheckin,todayCount,goal,duration,sorted,today,last,onOpenRegister,onOpenHistory,onRemove}:Props){
  const C=useThemeColors(); const styles=useThemeStyles(createStyles);
 
  return <View style={styles.screen}>
   <View style={styles.registerHero}><View style={styles.registerOverview}><View style={{flex:1,minWidth:120,gap:8}}>
    <Text style={styles.label}>REGISTRERADE IDAG</Text>
    <Text style={[styles.heroNumber,{fontSize:40}]}>{todayCount}</Text>
-   <View><Text style={styles.muted}>Dagens riktvärde: {goal}</Text></View>
+   {!smokeFreeCheckin?<View><Text style={styles.muted}>Dagens riktvärde: {goal}</Text></View>:null}
    </View><View style={styles.lastRegistration}><Clock size={22} color={C.accent}/><Text style={styles.label}>SENASTE CIGARETTEN</Text><Text style={styles.statValue}>{duration||'Ingen ännu'}</Text></View></View>
    <Button title="+ Registrera cigarett" onPress={onOpenRegister}/>
   </View>
+  {smokeFreeCheckin}
   <View style={styles.sectionRow}><Text accessibilityRole="header" style={[styles.heading,{flexShrink:1}]}>Dagens historik</Text><Pressable accessibilityRole="button" accessibilityLabel="Visa alla registreringar" accessibilityHint="Öppnar din fullständiga historik" onPress={onOpenHistory} style={styles.historyLink}><Text style={styles.link}>Visa alla</Text></Pressable></View>
   {sorted.filter(e=>dayKey(new Date(e.at))===today).slice(0,10).map(e=><View key={e.id} style={[styles.card,styles.inline]}>
    <Clock size={19} color={C.lime}/>
