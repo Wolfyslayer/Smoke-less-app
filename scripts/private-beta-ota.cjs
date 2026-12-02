@@ -50,6 +50,18 @@ async function supabase(path, options = {}) {
   if (options.method !== 'POST') return response.json();
 }
 
+function resolveNotes(input, commitMessage) {
+  const [subject, ...body] = commitMessage.trim().split(/\r?\n/);
+  const description = body.join('\n').trim();
+  const fallback = /^Merge pull request #\d+ from /.test(subject) && description
+    ? description : commitMessage.trim();
+  const notes = input?.trim() || fallback;
+  if (!notes || notes.length > 4000) {
+    throw Error('Provide public release notes of 1–4000 characters');
+  }
+  return notes;
+}
+
 async function verify(fingerprintFile, stateFile, apkFile) {
   const hash = JSON.parse(readFileSync(fingerprintFile, 'utf8')).hash;
   const [settings] = await supabase('beta_settings?singleton=eq.true&select=active_artifact_id');
@@ -76,8 +88,8 @@ async function verify(fingerprintFile, stateFile, apkFile) {
   const certificate = (process.env.PREVIEW_CERTIFICATE_SHA256 ?? '').replace(/:/g, '').toLowerCase();
   verifyRuntime(active, inspectApk(apkFile), hash, preview, certificate);
   const source_commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const notes = process.env.OTA_NOTES?.trim();
-  if (!notes || notes.length > 4000) throw Error('Public notes must contain 1–4000 characters');
+  const commitMessage = execFileSync('git', ['log', '-1', '--format=%B', source_commit], { encoding: 'utf8' });
+  const notes = resolveNotes(process.env.OTA_NOTES, commitMessage);
   const already = await supabase(`beta_ota_updates?source_commit=eq.${source_commit}&runtime=eq.${hash}&select=eas_group_id`);
   if (already.length && process.env.OTA_PUBLISH === 'true') throw Error('An OTA for this commit and runtime is already recorded');
   writeFileSync(stateFile, JSON.stringify({
@@ -108,4 +120,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { verifyRuntime, publicationRecord };
+module.exports = { verifyRuntime, publicationRecord, resolveNotes };
