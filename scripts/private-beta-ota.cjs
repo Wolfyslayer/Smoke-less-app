@@ -11,6 +11,22 @@ const sha256 = /^[a-f0-9]{64}$/;
 const fingerprint = /^[a-f0-9]{40,64}$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
+function parseEasOutput(output, shape) {
+  // EAS can print environment information to stdout before its JSON response.
+  const start = output.search(shape === 'array' ? /^\s*\[/m : /^\s*\{/m);
+  if (start < 0) throw Error('EAS did not return JSON output');
+  let value;
+  try {
+    value = JSON.parse(output.slice(start));
+  } catch {
+    throw Error('EAS output contains an invalid JSON payload');
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value) !== (shape === 'array')) {
+    throw Error('EAS output has an unexpected JSON shape');
+  }
+  return value;
+}
+
 function verifyRuntime(active, apk, hash, identity, certificate) {
   if (!fingerprint.test(hash ?? '') || !sha256.test(certificate) ||
       !Number.isSafeInteger(active.version_code) || active.version_code < 1 ||
@@ -63,7 +79,7 @@ function resolveNotes(input, commitMessage) {
 }
 
 async function verify(fingerprintFile, stateFile, apkFile) {
-  const hash = JSON.parse(readFileSync(fingerprintFile, 'utf8')).hash;
+  const hash = parseEasOutput(readFileSync(fingerprintFile, 'utf8'), 'object').hash;
   const [settings] = await supabase('beta_settings?singleton=eq.true&select=active_artifact_id');
   const id = settings?.active_artifact_id;
   if (!uuid.test(id ?? '')) throw Error('No active private beta APK');
@@ -99,7 +115,7 @@ async function verify(fingerprintFile, stateFile, apkFile) {
 }
 
 async function record(updateFile, stateFile) {
-  const rows = JSON.parse(readFileSync(updateFile, 'utf8'));
+  const rows = parseEasOutput(readFileSync(updateFile, 'utf8'), 'array');
   const checked = JSON.parse(readFileSync(stateFile, 'utf8'));
   const entry = publicationRecord(rows, checked);
   console.log(`EAS published update group ${entry.eas_group_id}`);
@@ -120,4 +136,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { verifyRuntime, publicationRecord, resolveNotes };
+module.exports = { verifyRuntime, publicationRecord, resolveNotes, parseEasOutput };
