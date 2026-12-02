@@ -15,6 +15,13 @@ const ids=['smokeless-checkin-v2','smokeless-risk-v2'];
 const navigation=load('src/notifications/reminderNavigation.ts',{'../domain/reminders':{reminderIds:ids}});
 const response=(identifier,date,type='daily',actionIdentifier='default')=>({actionIdentifier,notification:{date,request:{identifier,trigger:{type}}}});
 
+test('push routing accepts only a Preview OTA identifier from the push channel',()=>{
+ const id='da12e56f-504f-403f-9905-c2497013aaad';
+ assert.equal(navigation.previewPushUpdateId({type:'push'},{kind:'preview-ota',updateId:id}),id);
+ assert.equal(navigation.previewPushUpdateId({type:'daily'},{kind:'preview-ota',updateId:id}),null);
+ assert.equal(navigation.previewPushUpdateId({type:'push'},{kind:'preview-ota',updateId:'https://example.test/'}),null);
+});
+
 test('local reminders wait for session readiness and each occurrence is handled once',()=>{
  const navigated=[];
  const states=[],refs=[],effects=[];

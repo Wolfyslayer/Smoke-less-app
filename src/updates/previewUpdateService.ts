@@ -6,7 +6,7 @@ export const UPDATE_CHECK_INTERVAL=6*60*60*1000;
 type Dependencies={info:InstalledPreview;now:()=>number;storage:{getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<void>};checkOta:()=>Promise<{isAvailable:boolean;isRollBackToEmbedded?:boolean;manifest?:unknown}>;fetchOta:()=>Promise<{isNew:boolean;isRollBackToEmbedded?:boolean;manifest?:unknown}>;fetchOtaNotes?:(id:string)=>Promise<PreviewOtaNotes|null>;openUrl:(url:string)=>Promise<unknown>;reload?:()=>Promise<void>};
 export type PrepareUpdateReload=()=>Promise<boolean>;
 export function createPreviewUpdateService(deps:Dependencies){
- let state={status:'idle' as 'idle'|'checking'|'ready'|'downloading'|'downloaded'|'reloading'|'error',otaAvailable:false,otaId:null as string|null,otaNotes:null as PreviewOtaNotes|null,lastCheck:null as number|null,message:''};
+ let state={status:'idle' as 'idle'|'checking'|'ready'|'downloading'|'downloaded'|'reloading'|'error',otaAvailable:false,otaId:null as string|null,otaNotes:null as PreviewOtaNotes|null,notificationOfferId:null as string|null,lastCheck:null as number|null,message:''};
  let inFlight:Promise<void>|null=null;const listeners=new Set<()=>void>();
  const update=(next:Partial<typeof state>)=>{state={...state,...next};listeners.forEach(fn=>fn());};
  const check=(manual=false):Promise<void>=>{
@@ -61,6 +61,8 @@ export function createPreviewUpdateService(deps:Dependencies){
   }catch{update({status:'ready',message:'Kunde inte hämta uppdateringen. Försök igen.'});}
  };
  return {info:deps.info,getSnapshot:()=>state,subscribe:(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};},check,download,restart,
+  requestNotificationOffer(id:string){update({notificationOfferId:id});},
+  consumeNotificationOffer(id:string){if(state.notificationOfferId===id)update({notificationOfferId:null});},
   async openNative(){
    if(!validInstalledPreview(deps.info))return;
    if(!await openProductPage('betaDownload',deps.openUrl))update({message:'Kunde inte öppna betaportalen. Försök igen.'});

@@ -6,6 +6,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/components/AppSession
  if(id==='react-native')return {View:box,Text:box,ScrollView:box,Pressable:box,ActivityIndicator:box,StyleSheet:{create:v=>v},Platform:{OS:'android'}};
  if(id==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:0})};
  if(id==='../theme')return {C:{},useThemeColors:()=>({}),useThemeStyles:fn=>fn({})};
+ if(id==='../updates/previewUpdateClient')return {getPreviewUpdateService:()=>null};
  if(id==='../hooks/useReminderNavigation')return {useReminderNavigation:()=>{}};
  if(id==='../hooks/useWidgetNavigation')return {useWidgetNavigation:()=>{}};
  if(id==='./AccountDeletionStatus')return {AccountDeletionStatus:({deletion})=>React.createElement('div',null,'deletion-gate:'+deletion.state.phase)};

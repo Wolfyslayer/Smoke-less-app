@@ -1,23 +1,29 @@
 import {useEffect,useRef,useState} from 'react';
 import {Platform} from 'react-native';
 import * as Notifications from 'expo-notifications';
-import {reminderDestination} from '../notifications/reminderNavigation';
+import {previewPushUpdateId,reminderDestination} from '../notifications/reminderNavigation';
 
 type Destination=NonNullable<ReturnType<typeof reminderDestination>>;
 let lastHandled:string|null=null;
 
-export function useReminderNavigation(ready:boolean,onNavigate:(destination:Destination)=>void){
- const [pending,setPending]=useState<{key:string;destination:Destination}|null>(null);
+export function useReminderNavigation(ready:boolean,onNavigate:(destination:Destination)=>void,onPush?:(id:string)=>void,pushReady=ready){
+ const [pending,setPending]=useState<({key:string}&({destination:Destination}|{updateId:string}))|null>(null);
  const navigate=useRef(onNavigate);
  navigate.current=onNavigate;
+ const openPush=useRef(onPush);
+ openPush.current=onPush;
  useEffect(()=>{
   if(Platform.OS!=='android')return;
   const receive=(response:Notifications.NotificationResponse)=>{
    const {request,date}=response.notification;
    const destination=reminderDestination(request);
-   if(response.actionIdentifier!==Notifications.DEFAULT_ACTION_IDENTIFIER||!destination)return;
+   if(response.actionIdentifier!==Notifications.DEFAULT_ACTION_IDENTIFIER)return;
+   const updateId=previewPushUpdateId(request.trigger,request.content?.data);
+   if(!destination&&!updateId)return;
    const key=request.identifier+':'+date;
-   if(key!==lastHandled)setPending({key,destination});
+   if(key===lastHandled)return;
+   if(destination)setPending({key,destination});
+   else if(updateId)setPending({key,updateId});
   };
   const subscription=Notifications.addNotificationResponseReceivedListener(receive);
   const initial=Notifications.getLastNotificationResponse();
@@ -25,7 +31,7 @@ export function useReminderNavigation(ready:boolean,onNavigate:(destination:Dest
   return ()=>subscription.remove();
  },[]);
  useEffect(()=>{
-  if(!ready||!pending)return;
+  if(!ready||!pending||('updateId' in pending&&!pushReady))return;
   setPending(null);
   if(lastHandled===pending.key)return;
   lastHandled=pending.key;
@@ -33,6 +39,7 @@ export function useReminderNavigation(ready:boolean,onNavigate:(destination:Dest
   if(latest&&latest.notification.request.identifier+':'+latest.notification.date===pending.key){
    Notifications.clearLastNotificationResponse();
   }
-  navigate.current(pending.destination);
- },[ready,pending]);
+  if('updateId' in pending)openPush.current?.(pending.updateId);
+  else navigate.current(pending.destination);
+ },[ready,pending,pushReady]);
 }

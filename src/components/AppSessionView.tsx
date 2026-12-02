@@ -1,3 +1,4 @@
+import {getPreviewUpdateService} from '../updates/previewUpdateClient';
 import {useReminderNavigation} from '../hooks/useReminderNavigation';
 import {useWidgetNavigation} from '../hooks/useWidgetNavigation';
 import {AccountDeletionStatus} from './AccountDeletionStatus';
@@ -31,7 +32,12 @@ export function AppSessionView({model}:{model:SessionModel}){
  const {ready,loadError,tab,clock,p,go,accountUser,syncStatus,syncPhase}=model;
  const widgetNavigationReady=ready&&!!p&&model.deletion.ready&&!loadError&&!showLogin&&authPrompt===null&&!model.dialog&&!model.registerOpen&&!model.accountBusy&&!model.migrationBusy&&!model.cloudPreviewBusy&&(tab!=='account'||(!model.accountEmail.trim()&&!model.accountPassword));
  useWidgetNavigation(widgetNavigationReady,go);
- useReminderNavigation(widgetNavigationReady,go);
+ useReminderNavigation(widgetNavigationReady,go,id=>{
+  const updates=getPreviewUpdateService();
+  if(!updates)return;
+  updates.requestNotificationOffer(id);
+  go('updates');
+ },widgetNavigationReady&&tab!=='sos'&&tab!=='account-security');
  useEffect(()=>{if(!model.deletion.ready){model.setDialog(null);model.setRegisterOpen(false);}},[model.deletion.ready]);
  const leaveLogin=()=>{
   if(model.accountEmail.trim()||model.accountPassword){

@@ -15,6 +15,7 @@ function Unavailable(){const C=useThemeColors();return <Text style={{color:C.tex
 function UpdateControls({service,prepareReload}:{service:PreviewUpdateService;prepareReload?:PrepareUpdateReload}){
  const C=useThemeColors(),state=useSyncExternalStore(service.subscribe,service.getSnapshot,service.getSnapshot);
  const {dialog,setDialog,ask}=useConfirmationDialog();
+ const notificationRequest=useRef(0);
  const mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  const busy=state.status==='checking'||state.status==='downloading'||state.status==='reloading';
@@ -27,6 +28,15 @@ function UpdateControls({service,prepareReload}:{service:PreviewUpdateService;pr
    ()=>void service.download(current.otaId,prepareReload),'Installera uppdatering','Senare');
  };
  const check=async()=>{await service.check(true);offer();};
+ useEffect(()=>{
+  const id=state.notificationOfferId;
+  if(!id)return;
+  const request=++notificationRequest.current;
+  service.consumeNotificationOffer(id);
+  void service.check(true).then(()=>{
+   if(request===notificationRequest.current&&service.getSnapshot().otaId===id)offer();
+  }).catch(()=>{});
+ },[service,state.notificationOfferId]);
  return <><AppCard>
   <Text accessibilityRole="header" style={{fontSize:20,fontWeight:'700',color:C.text}}>Preview-uppdateringar</Text>
   <Text style={{color:C.textMuted}}>Installerad {service.info.version} · bygge {service.info.build}</Text>
