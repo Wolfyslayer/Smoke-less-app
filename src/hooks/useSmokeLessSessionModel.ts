@@ -67,5 +67,21 @@ export function useSmokeLessSessionModel(sessionUser:AccountUser|null,verifyCurr
   previousTabRef.current=tab;
  },[tab]);
 
- return {applyingGoogleOnboarding,deletion,actionPlans,journey,data,setData,ready:sessionReady,loadError,tab,goBack:navigateBack,resetToHome,clock,dialog,setDialog,ask,sosProps,startSos,backup,setBackup,onChangeMode,onExportBackup,onRestoreBackup,onStep,setOnStep,mode,setMode,speed,setSpeed,scheduled,setScheduled,quitDay,setQuitDay,baseline,setBaseline,packSize,setPackSize,packPrice,setPackPrice,begin,registerOpen,setRegisterOpen,feeling,setFeeling,cigTrigger,setCigTrigger,register,openRegister,skipRegister,accountUser,emailVerified,verificationBusy,accountBusy,accountMode,setAccountMode,accountEmail,setAccountEmail,accountPassword,setAccountPassword,migrationBusy,cloudPreviewBusy,cloudPreviewResult,previewCloud,requestCloudImport,verificationAction,sendSignedInPasswordReset,accountAction,googleAccountAction,linkGoogleAction,inspectCloudData,requestGuestReset,requestGuestMigration,syncStatus,syncPhase,retrySync,p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly,remove,go,changeProfile,changeDailyTarget,period,setPeriod};
+ const updateState=useRef({uid:sessionUser?.uid??null,allowed:false});
+ updateState.current={
+  uid:sessionUser?.uid??null,
+  allowed:tab==='updates'&&sessionReady&&deletion.ready&&!loadError&&!dialog&&!registerOpen&&
+   !accountBusy&&!verificationBusy&&!migrationBusy&&!cloudPreviewBusy&&!applyingGoogleOnboarding&&syncPhase!=='syncing',
+ };
+ const prepareUpdateReload=async()=>{
+  const uid=updateState.current.uid;
+  const safe=()=>updateState.current.allowed&&updateState.current.uid===uid&&verifyCurrentUid()===uid;
+  if(!safe())return false;
+  await storageRef.current.flush();
+  const snapshot=storageRef.current.getSnapshot();
+  const savedUid=snapshot?.session.kind==='account'?snapshot.session.uid:null;
+  return safe()&&savedUid===uid&&snapshot?.data===dataRef.current;
+ };
+
+ return {prepareUpdateReload,applyingGoogleOnboarding,deletion,actionPlans,journey,data,setData,ready:sessionReady,loadError,tab,goBack:navigateBack,resetToHome,clock,dialog,setDialog,ask,sosProps,startSos,backup,setBackup,onChangeMode,onExportBackup,onRestoreBackup,onStep,setOnStep,mode,setMode,speed,setSpeed,scheduled,setScheduled,quitDay,setQuitDay,baseline,setBaseline,packSize,setPackSize,packPrice,setPackPrice,begin,registerOpen,setRegisterOpen,feeling,setFeeling,cigTrigger,setCigTrigger,register,openRegister,skipRegister,accountUser,emailVerified,verificationBusy,accountBusy,accountMode,setAccountMode,accountEmail,setAccountEmail,accountPassword,setAccountPassword,migrationBusy,cloudPreviewBusy,cloudPreviewResult,previewCloud,requestCloudImport,verificationAction,sendSignedInPasswordReset,accountAction,googleAccountAction,linkGoogleAction,inspectCloudData,requestGuestReset,requestGuestMigration,syncStatus,syncPhase,retrySync,p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly,remove,go,changeProfile,changeDailyTarget,period,setPeriod};
 }

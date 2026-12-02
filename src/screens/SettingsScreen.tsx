@@ -14,18 +14,20 @@ import {AppCard} from '../components/ui';
 import type {Data} from '../domain';
 import {setWidgetOptIn,widgetOptedIn,refreshWidgetSnapshot} from '../widgets/widgetPreferences';
 
-type Props={data:Data;tab?:SettingsTab;onNavigate:(tab:Tab)=>void};
+import type {PrepareUpdateReload} from '../updates/previewUpdateService';
+
+type Props={prepareUpdateReload?:PrepareUpdateReload;data:Data;tab?:SettingsTab;onNavigate:(tab:Tab)=>void};
 export function validReminderTime(hourText:string,minuteText:string){return /^[0-9]{1,2}$/.test(hourText)&&/^[0-9]{1,2}$/.test(minuteText)&&Number(hourText)<=23&&Number(minuteText)<=59}
 export function reminderStatusMessage(optedIn:boolean,permissionGranted:boolean,hasSavedId:boolean,hasScheduledId:boolean){if(!optedIn)return 'Påminnelser är avstängda.';if(!permissionGranted)return 'Notisbehörighet saknas. Tillåt notiser i telefonens inställningar och aktivera sedan påminnelsen igen.';return hasSavedId&&hasScheduledId?'Påminnelse är schemalagd och notiser är tillåtna.':'Ingen aktiv påminnelse hittades. Tryck Aktivera påminnelse för att schemalägga.'}
 const Card=({children,style}:{children:React.ReactNode;style?:React.ComponentProps<typeof AppCard>['style']})=><AppCard tone="surface" style={style}>{children}</AppCard>;
-export function SettingsScreen({data,tab,onNavigate}:Props){
+export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
  const preview=Constants.expoConfig?.extra?.appVariant==='preview';
  const {mode}=useAppTheme();
  const modeLabel=mode==='light'?'Ljust':mode==='dark'?'Mörkt':'System';
  if(tab==='appearance')return <AppearanceSettings/>;
  if(tab==='notifications')return <ReminderSettings/>;
  if(tab==='widgets')return <WidgetSettings data={data}/>;
- if(tab==='updates')return preview?<PreviewUpdateSettings/>:null;
+ if(tab==='updates')return preview?<PreviewUpdateSettings prepareReload={prepareUpdateReload}/>:null;
  if(tab==='feedback')return preview?<Card style={{gap:10,padding:18}}><BetaFeedbackSettings/></Card>:null;
  return <View style={{gap:16}}>
   <SettingsGroup title="PERSONLIGA INSTÄLLNINGAR">

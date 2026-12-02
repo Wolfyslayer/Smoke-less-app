@@ -27,6 +27,6 @@ export function AccountSettingsRoutes({model}:{model:SessionModel}){
   busy={accountBusy} deletionEnabled={model.deletion.enabled} deletionBusy={accountBusy||migrationBusy||cloudPreviewBusy}
   onPasswordReset={sendSignedInPasswordReset} onLinkGoogle={linkGoogleAction} onDelete={model.deletion.request}/>:null}
 {tab==='backup'?<BackupScreen accountEmail={accountUser?accountUser.email||'':null} syncStatus={syncStatus} syncPhase={model.syncPhase} onGuestReset={requestGuestReset} onOpenAccount={()=>go('account')} onRetrySync={model.retrySync} cloudActions={<AccountCloudActions busy={accountBusy} migrationBusy={migrationBusy} cloudBusy={cloudPreviewBusy} result={cloudPreviewResult} onMigrate={requestGuestMigration} onPreview={previewCloud} onImport={requestCloudImport} onInspect={inspectCloudData}/>}/>:null}
- {tab==='settings'||tab==='appearance'||tab==='notifications'||tab==='widgets'||tab==='updates'||tab==='feedback'?<SettingsScreen data={data} tab={tab==='settings'?undefined:tab} onNavigate={navigate}/>:null}
+ {tab==='settings'||tab==='appearance'||tab==='notifications'||tab==='widgets'||tab==='updates'||tab==='feedback'?<SettingsScreen prepareUpdateReload={model.prepareUpdateReload} data={data} tab={tab==='settings'?undefined:tab} onNavigate={navigate}/>:null}
  </>;
 }

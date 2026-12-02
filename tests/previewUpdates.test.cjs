@@ -74,3 +74,37 @@ test('public notes lookup rejects sibling OTA rows and only queries the fixed en
  rows=[{android_update_id:id,version:'1.0.0',notes:'Correct update'}];
  assert.equal((await fetchPreviewOtaNotes(id)).notes,'Correct update');
 });
+
+test('verified OTA waits for safe persistence and can retry a reload without refetching',async()=>{
+ const id='da12e56f-504f-403f-9905-c2497013aaad';
+ let fetched=0,reloads=0;
+ const {service}=setup({
+  checkOta:async()=>({isAvailable:true,manifest:{id}}),
+  fetchOta:async()=>{fetched++;return {isNew:true,manifest:{id}};},
+  reload:async()=>{if(++reloads===1)throw Error('reload unavailable');},
+ });
+ await service.check(true);
+ await service.download(id,async()=>false);
+ assert.equal(reloads,0);
+ assert.equal(service.getSnapshot().status,'downloaded');
+ await service.restart(async()=>true);
+ assert.match(service.getSnapshot().message,/Kunde inte starta om/);
+ await service.restart(async()=>true);
+ assert.equal(reloads,2);
+ assert.equal(fetched,1);
+});
+
+test('matching OTA automatically restarts once and rollback never invokes automatic restart',async()=>{
+ const id='da12e56f-504f-403f-9905-c2497013aaad';
+ for(const rollback of [false,true]){
+  let reloads=0;
+  const {service}=setup({
+   checkOta:async()=>rollback?{isAvailable:false,isRollBackToEmbedded:true}:{isAvailable:true,manifest:{id}},
+   fetchOta:async()=>rollback?{isNew:false,isRollBackToEmbedded:true}:{isNew:true,manifest:{id}},
+   reload:async()=>{reloads++;},
+  });
+  await service.check(true);
+  await Promise.all([service.download(rollback?null:id,async()=>true),service.download(rollback?null:id,async()=>true)]);
+  assert.equal(reloads,rollback?0:1);
+ }
+});
