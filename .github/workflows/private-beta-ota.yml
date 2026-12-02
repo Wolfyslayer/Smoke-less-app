@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       release_notes:
-        description: Public Swedish changelog notes
-        required: true
+        description: Public changelog notes (optional, defaults to the candidate commit message)
+        required: false
         type: string
       publish:
         description: Publish to EAS Preview and the website (leave off to check compatibility)
@@ -91,7 +91,8 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
-          eas update --platform android --channel preview --environment preview --non-interactive --json --message "$OTA_NOTES" > "$RUNNER_TEMP/ota-update.json"
+          notes="$(node -p "require(process.env.RUNNER_TEMP + '/ota-state.json').notes")"
+          eas update --platform android --channel preview --environment preview --non-interactive --json --message "$notes" > "$RUNNER_TEMP/ota-update.json"
       - name: Publish website changelog after EAS succeeds
         if: inputs.publish
         env:
