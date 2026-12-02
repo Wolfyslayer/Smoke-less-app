@@ -58,7 +58,9 @@ Feedback har grupperat rapportval, rapportfält och separat betakonto.
 Förhandsvisning av enhetsuppgifter visas vid aktivt tillval. Widgetvyn
 skiljer framsteg och integritet från genvägar och instruktioner. Planvyn
 använder samma radiovalsrader för rökmål och stoppdatum. Förhandsvisning
-och uttrycklig bekräftelse för måländringar finns kvar.
+och uttrycklig bekräftelse för måländringar finns kvar. Översiktens
+dagssummering använder en genomgång av historiken efter ett mätt Node-prov.
+Android-renderingen återstår att profilera.
 
 ## PR-ansvar granskat 2026-11-21
 

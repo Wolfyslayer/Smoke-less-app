@@ -15,3 +15,25 @@ test('a fresh registration enters dashboard totals on the next clock tick within
  const current=render(null,()=>null);assert.equal(current.todayCount,1);assert.equal(current.last.id,'qa-entry');assert.equal(current.duration,'0 min');
  clock+=60000;assert.equal(render(null,()=>null).duration,'1 min');
 });
+
+test('dashboard aggregates local days without counting future or invalid timestamps',()=>{
+ const domain=load('src/domain.ts');
+ const {getDashboardMetrics}=load('src/utils/dashboardMetrics.ts',{'../domain':domain});
+ const now=new Date(2026,11,2,12);
+ const yesterday=new Date(2026,11,1,23,59);
+ const tomorrow=new Date(2026,11,3);
+ const data={profile:null,entries:[
+  {id:'today',at:now.toISOString(),trigger:'pause'},
+  {id:'yesterday',at:yesterday.toISOString(),trigger:'pause'},
+  {id:'future',at:tomorrow.toISOString(),trigger:'future'},
+  {id:'invalid',at:'invalid'},
+ ],cravings:[],checkins:[{date:domain.dayKey(yesterday),complete:true,smokeFree:false}]};
+ const result=getDashboardMetrics(data,now.getTime());
+ assert.equal(result.todayCount,1);
+ assert.equal(result.weekly[5],1);
+ assert.equal(result.weekly[6],1);
+ assert.equal(result.planWeek[5].confirmed,true);
+ assert.equal(result.recentCigarettes.length,2);
+ assert.equal(result.cigaretteTriggers[0][1],2);
+ assert.equal(result.last.id,'today');
+});

@@ -23,6 +23,15 @@ Regressionsfall skrevs och kördes före ändringen. De täcker kontobyte efter 
 
 Ingen faktisk renderflaskhals är uppmätt. Därför görs ingen spekulativ memo-/callback-optimering och inga påhittade prestandasiffror redovisas. Fasta punkter 5.1/5.2 lämnas öppna för en relevant verklig profilering och endast motiverade åtgärder. Ingen ny appdependency införs för refaktoreringen.
 
+### Lokalt prestandaprov 2026-12-02
+
+Metrikberäkningen mättes isolerat i Node 24 med 50 000 syntetiska
+cigarettregistreringar, utan React eller native UI. Tre uppvärmningskörningar
+följdes av 15 mätningar per variant. Medianen gick från 826 till 97 ms
+och det serialiserade resultatet var identiskt i provet. Ändringen grupperar
+dagarna i en genomgång. Android-rendering och fysisk acceptans återstår.
+
+
 ## Bygg- och CI-hygien
 
 Expo:s kompatibilitetskontroll hittade SDK 58-patchar som låg efter. Expo och berörda SDK-paket uppdaterades inom SDK 58, med låsfil. CLI kunde inte automatiskt skriva till den dynamiska konfigurationen; rekommenderade registreringar för `expo-sharing` och `expo-status-bar` lades därför till i app.json. Sharing-pluginens inkommande delning är avstängd som standard; ingen share-extension aktiveras. Main:s egna Android-/widget-/debug-keystore-plugins bevaras. Variantfabriken väljer fortsatt development, Preview och Production uttryckligt.
