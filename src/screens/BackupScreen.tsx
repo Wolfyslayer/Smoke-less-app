@@ -1,41 +1,55 @@
 import React from 'react';
-import {Pressable,StyleSheet,Text,View} from 'react-native';
-import {Cloud,Shield} from 'lucide-react-native';
+import {StyleSheet,Text,View} from 'react-native';
+import {Cloud,Shield,UserRound} from 'lucide-react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 import {AppCard,AppButton} from '../components/ui';
+import {SettingsGroup,SettingsRow} from '../components/SettingsRows';
 import {LegacyRecoveryCleanup} from '../components/LegacyRecoveryCleanup';
+import type {SyncPhase} from '../hooks/useCloudSync';
 
 type Props={
- accountEmail:string|null;syncStatus:string;
+ accountEmail:string|null;syncStatus:string;syncPhase:SyncPhase;
  onGuestReset:()=>void;onOpenAccount:()=>void;cloudActions?:React.ReactNode;onRetrySync?:()=>void;
 };
-export function BackupScreen({accountEmail,syncStatus,onGuestReset,onOpenAccount,cloudActions,onRetrySync}:Props){
- const C=useThemeColors(); const s=useThemeStyles(createS);
-
+export function BackupScreen({accountEmail,syncStatus,syncPhase,onGuestReset,onOpenAccount,cloudActions,onRetrySync}:Props){
+ const colors=useThemeColors(),styles=useThemeStyles(createStyles);
  const loggedIn=accountEmail!==null;
- return <View style={s.screen}>
-  <View style={s.heading}><Shield size={25} color={C.lime}/><Text style={s.title} accessibilityRole="header">Din historik</Text></View>
-  <AppCard tone="surface" style={s.card}>
-   <View style={s.heading}><Cloud size={22} color={C.lime}/><Text style={s.cardTitle} accessibilityRole="header">Molnsynkronisering</Text></View>
-   <Text style={s.muted}>{loggedIn?'Inloggad som '+accountEmail:'Gästläge – din historik sparas lokalt på enheten.'}</Text>
-   <Text style={s.muted} accessibilityLiveRegion="polite">{loggedIn?(syncStatus||'Molnsynkronisering är tillgänglig när du är inloggad.'): 'Utan konto kan historiken försvinna om appen avinstalleras eller telefonen byts.'}</Text>
-   <AppButton title={loggedIn?'Hantera konto och molnhistorik':'Logga in eller skapa konto'} secondary secondaryTone="elevated" onPress={onOpenAccount}/>
-   {loggedIn&&onRetrySync?<AppButton title="Försök synkronisera igen" secondary onPress={onRetrySync}/>:null}
+ const statusColor=syncPhase==='error'?colors.danger:syncPhase==='synced'?colors.success:colors.muted;
+ return <View style={styles.screen}>
+  <AppCard>
+   <View style={styles.heading}>
+    <Cloud size={22} color={colors.accent}/>
+    <Text style={styles.title} accessibilityRole="header">{loggedIn?'Molnsynkronisering':'Historik på den här enheten'}</Text>
+   </View>
+   {loggedIn?<>
+    {accountEmail?<Text selectable style={styles.muted}>{accountEmail}</Text>:null}
+    <Text accessibilityLiveRegion="polite" style={[styles.muted,{color:statusColor}]}>
+     {syncStatus||'Väntar på synkronisering.'}
+    </Text>
+    {onRetrySync&&(syncPhase==='error'||syncPhase==='idle')?<AppButton title={syncPhase==='error'?'Försök synkronisera igen':'Synkronisera nu'} secondary onPress={onRetrySync}/>:null}
+   </>:<Text style={styles.muted}>I gästläge sparas historiken på den här enheten. Den kan försvinna om appen avinstalleras eller telefonen byts.</Text>}
   </AppCard>
   {loggedIn?cloudActions:null}
-  <AppCard><Text accessibilityRole="header" style={s.cardTitle}>Integritet och kontoradering</Text><Text style={s.muted}>Gästdata lagras på den här enheten. Kontohistorik synkroniseras med molnet. Kontosäkerhet och kontoradering, när funktionen stöds i appversionen, finns under Mitt konto.</Text><AppButton title="Öppna Mitt konto" secondary onPress={onOpenAccount}/></AppCard>
+  <SettingsGroup title="KONTO OCH INTEGRITET">
+   <SettingsRow title={loggedIn?'Mitt konto':'Logga in eller skapa konto'}
+    description={loggedIn?'Kontosäkerhet och kontoradering':'Synkronisera din historik med ett konto'} icon={UserRound}
+    onPress={onOpenAccount} last/>
+  </SettingsGroup>
   <LegacyRecoveryCleanup/>
-  {!loggedIn?<AppCard tone="surface" style={s.card}>
-   <View style={s.heading}><Shield size={22} color={C.warning}/><Text style={s.cardTitle} accessibilityRole="header">Hantera gästhistorik</Text></View>
-   <Text style={s.muted}>En lokal skyddskopia skapas innan gästhistoriken rensas. Den kan inte exporteras eller återställas från den här vyn och försvinner vid avinstallation. Åtgärden påverkar inte molndata.</Text>
-   <AppButton title="Radera gästhistorik (med bekräftelse)" secondary secondaryTone="elevated" onPress={onGuestReset}/>
+  {!loggedIn?<AppCard>
+   <View style={styles.heading}>
+    <Shield size={22} color={colors.warning}/>
+    <Text style={styles.title} accessibilityRole="header">Hantera gästhistorik</Text>
+   </View>
+   <Text style={styles.muted}>En lokal skyddskopia skapas innan gästhistoriken rensas. Den försvinner vid avinstallation och kan inte exporteras eller återställas från den här vyn.</Text>
+   <AppButton title="Radera gästhistorik (med bekräftelse)" secondary onPress={onGuestReset}/>
   </AppCard>:null}
  </View>;
 }
-const createS=(C:ThemeColors)=>StyleSheet.create({
- screen:{gap:16},back:{flexDirection:'row',alignItems:'center',gap:8,alignSelf:'flex-start',minHeight:48,paddingVertical:10,paddingHorizontal:8},
- link:{color:C.lime,fontSize:15,fontWeight:'800'},heading:{flexDirection:'row',alignItems:'center',gap:10},
- title:{flexShrink:1,fontSize:23,fontWeight:'900',color:C.white},cardTitle:{flexShrink:1,fontSize:17,fontWeight:'800',color:C.white},
- muted:{fontSize:15,color:C.muted,lineHeight:23},card:{gap:13,padding:18},
 
+const createStyles=(colors:ThemeColors)=>StyleSheet.create({
+ screen:{gap:16},
+ heading:{flexDirection:'row',alignItems:'center',gap:10},
+ title:{flexShrink:1,fontSize:17,fontWeight:'700',color:colors.text},
+ muted:{fontSize:15,color:colors.muted,lineHeight:23},
 });

@@ -18,6 +18,8 @@ Kodmilstolpe: delade inställningsrader, profilens grupper och typade
 inställningsdestinationer. Notisklockan öppnar Notiser. Befintliga
 formulär och lagringstjänster används på de nya undersidorna. Utseende
 och Om Smoke Less använder samma kompakta rader som inställningsöversikten.
+Data och synkronisering visar faktisk synkstatus och erbjuder manuellt
+försök när synken väntar eller har misslyckats.
 Fysisk kontroll av tema, textstorlek, TalkBack, tangentbord och Tillbaka återstår.
 Framstegskortet visar faktiska registreringar när dagsmålet är noll.
 Historik och statistik använder samma beräkning för bekräftat rökfria dagar.

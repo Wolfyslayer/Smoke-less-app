@@ -88,7 +88,7 @@ test('plan, history, stats, settings, profile, benefits and onboarding render bo
  const cases=[
   ['HomeScreen',{uid:null,clock,data,goal:10,todayCount:0,duration:'',weekly:[],today,onRegister:noop,onSOS:noop,onPlan:noop,onHistory:noop,onStats:noop,onConfirmToday:noop}],
   ['SOSScreen',{breathScale:{interpolate:()=>1},breathing:false,breathSeconds:0,sosIdeas:[{title:'Vatten',detail:'Test'}],sosTip:0,trigger:'Stress',sosTimer:0,sosStartIntensity:null}],
-  ['BackupScreen',{accountEmail:null,syncStatus:'Test',onGuestReset:noop,onOpenAccount:noop,onBack:noop}],
+  ['BackupScreen',{accountEmail:null,syncStatus:'Test',syncPhase:'idle',onGuestReset:noop,onOpenAccount:noop,onBack:noop}],
   ['PlanScreen',{profile,goal:10,todayReduction:2,confirmedDays:0,withinDays:0,planWeek:[],clock,onChangeProfile:noop}],
   ['RegisterScreen',{todayCount:0,goal:10,duration:'',sorted:[],today,onOpenRegister:noop,onOpenHistory:noop,onRemove:noop}],
   ['HistoryScreen',{data,clock,sorted:[],onRemove:noop}],
@@ -122,6 +122,18 @@ test('data category forwards existing guarded actions and separates guest reset 
  for(const signedIn of [false,true]){const events=[];const action=name=>()=>events.push(name);const model={p,data:{profile:p,entries:[],cravings:[],checkins:[]},tab:'backup',accountUser:signedIn?{uid:'qa',email:'qa@example.invalid'}:null,syncStatus:'Test',go:action('navigate'),goBack:()=>{events.push('back');return true},accountEmail:'',accountPassword:'',deletion:{enabled:false,request:action('delete')},retrySync:action('retry'),requestGuestReset:action('guest-reset'),requestGuestMigration:action('migrate'),previewCloud:action('preview'),requestCloudImport:action('import'),inspectCloudData:action('inspect')};
   capturedActions=[];themed('dark',React.createElement(AccountSettingsRoutes,{model}));assert.deepEqual(events,[]);
   const reset=capturedActions.find(a=>a.label==='Radera gästhistorik (med bekräftelse)');const importAction=capturedActions.find(a=>a.label==='Importera molnhistorik (med bekräftelse)');assert.equal(!!reset,!signedIn);assert.equal(!!importAction,signedIn);if(signedIn){importAction.onPress();assert.deepEqual(events,['import']);}else{reset.onPress();assert.deepEqual(events,['guest-reset']);}capturedActions=null;
+ }
+});
+
+test('data screen offers manual sync only when starting or retrying can help',()=>{
+ const {BackupScreen}=load('src/screens/BackupScreen.tsx');
+ const noop=()=>assert.fail('Render must not invoke actions');
+ for(const [syncPhase,button] of [['idle','Synkronisera nu'],['error','Försök synkronisera igen'],['syncing',null],['synced',null]]){
+  const html=themed('dark',React.createElement(BackupScreen,{accountEmail:'qa@example.invalid',syncPhase,
+   syncStatus:'Synkstatus',onRetrySync:noop,onGuestReset:noop,onOpenAccount:noop}));
+  assert.match(html,/Synkstatus/);
+  if(button)assert(html.includes(button));
+  else assert.doesNotMatch(html,/Synkronisera nu|Försök synkronisera igen/);
  }
 });
 
