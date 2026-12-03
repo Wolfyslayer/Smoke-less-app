@@ -300,3 +300,18 @@ test('layout editor keeps its draft on save failure and can retry',async()=>{
   assert.equal(closes,1);
  }finally{controlledStates=null;capturedActions=null;}
 });
+
+test('Register V2 shows check-in ahead of cigarette registration on the smoke-free plan',()=>{
+ const {RegisterScreen}=load('src/screens/RegisterScreen.tsx');
+ const {SmokeFreeCheckin}=load('src/components/SmokeFreeCheckin.tsx');
+ const today='2026-11-15';
+ const props={todayCount:0,goal:0,duration:'',sorted:[],today,onOpenRegister:()=>{},onOpenHistory:()=>{},onRemove:()=>{},onSOS:()=>{}};
+ const checkin=React.createElement(SmokeFreeCheckin,{count:0,confirmed:false,onChange:()=>{}});
+ const zero=themed('dark',React.createElement(RegisterScreen,{...props,smokeFreeCheckin:checkin}));
+ assert.ok(zero.indexOf('Jag har inte rökt idag')<zero.indexOf('Registrera cigarett'));
+ assert.match(zero,/SOS · Stöd vid röksug/);
+ assert.match(zero,/Inga cigaretter registrerade idag/);
+ const reduce=themed('light',React.createElement(RegisterScreen,{...props,goal:8}));
+ assert.doesNotMatch(reduce,/Jag har inte rökt idag/);
+ assert.match(reduce,/Dagens övre gräns/);
+});

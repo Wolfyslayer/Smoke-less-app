@@ -533,7 +533,7 @@ Evidens: PHASE_31_ANDROID_REGRESSION.md. TypeScript, 344 ordinarie + 10 storage 
 
 ### Design V2
 
-Hem, Plan och Statistik har påbörjats i PR #184. Dagsmålet noll aktiverar den rökfria vyn även efter nedtrappning. [Separat V2-checklista](PROFILE_SETTINGS_REDESIGN.md#v2-acceptance-09-separate-from-prior-phase)
+Kod finns för Hem, layoutredigeraren, Plan, Registrera och Statistik i PR #184 (5 av 9 V2-punkter påbörjade). Dagsmålet noll aktiverar den rökfria vyn även efter nedtrappning. Slutacceptans och Android-bilder återstår. [Separat V2-checklista](PROFILE_SETTINGS_REDESIGN.md#v2-acceptance-09-separate-from-prior-phase)
 
 ### Fas 32.0 – fast checklista (8 × 4 = 32)
 
