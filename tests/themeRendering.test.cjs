@@ -230,3 +230,16 @@ test('Home V2 stacks real text and check-in on narrow screens or with large text
   assert.match(reduce,/Registrerade/);
  }
 });
+
+test('Plan shows a smoke-free plan at zero without changing the saved reduction method',()=>{
+ const {PlanScreen}=load('src/screens/PlanScreen.tsx');
+ const profile={mode:'reduce',baseline:4,packSize:20,packPrice:85,speed:'fast',startAt:'2026-11-01T12:00:00Z',dailyTargetOverride:null};
+ const props={profile,clock:Date.parse('2026-11-15T12:00:00Z'),todayReduction:4,confirmedDays:0,withinDays:0,planWeek:[],onChangeProfile:()=>assert.fail('The plan view must not write profile data')};
+ const html=themed('light',React.createElement(PlanScreen,{...props,goal:0,onOpenRegister:()=>{}}));
+ assert.match(html,/Din rökfria plan/);
+ assert.match(html,/Till dagens avstämning/);
+ assert.match(html,/Visa planens detaljer/);
+ assert.doesNotMatch(html,/Kommande mål/);
+ assert.match(themed('dark',React.createElement(PlanScreen,{...props,goal:1})),/Kommande mål/);
+ assert.equal(profile.mode,'reduce');
+});

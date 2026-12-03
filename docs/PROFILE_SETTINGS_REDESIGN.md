@@ -72,7 +72,7 @@ Secondary screens: align settings, account, onboarding, history, benefits, SOS, 
 2. Shared native design system and representative visual proposals for owner approval before broad implementation.
 3. Home redesigned with permanent progress circle and mode-correct status/actions. The first implementation adds the native compact progress card and preserves the landscape header, registration, SOS and maintenance support. Android verification and before/after screenshots remain open.
 4. Home customization editor, migration, persistence and regression tests.
-5. Plan redesigned.
+5. Plan redesigned. A zero target now opens the smoke-free plan, including after tapering. Earlier plan settings and details remain accessible. Android visual acceptance is pending.
 6. Register redesigned.
 7. Stats redesigned.
 8. Secondary screen consistency and accepted Profile preserved.
