@@ -290,12 +290,12 @@ test('layout editor keeps its draft on save failure and can retry',async()=>{
  const press=label=>capturedActions.find(action=>action.label===label).onPress();
  try{
   controlledStates=[];draw();press('Flytta Besparingar uppåt');
-  draw();press('Spara');await Promise.resolve();
+  draw();press('Spara');await new Promise(setImmediate);
   const failed=draw();
   assert.match(failed,/Layouten kunde inte sparas/);
   assert.match(failed,/Utkast: savings,time/);
   assert.equal(closes,0);
-  press('Spara');await Promise.resolve();
+  press('Spara');await new Promise(setImmediate);
   assert.deepEqual(writes.map(cards=>Array.from(cards)),[['savings','time'],['savings','time']]);
   assert.equal(closes,1);
  }finally{controlledStates=null;capturedActions=null;}
