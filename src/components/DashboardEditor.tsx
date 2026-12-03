@@ -8,7 +8,7 @@ export const DashboardEditor=React.memo(function DashboardEditor({value,ready,er
  const s=useThemeStyles(createS);
 
  const [open,setOpen]=useState(false);
- const visibleCards=value.cards.filter(id=>id!=='goal');
+ const visibleCards:DashboardCard[]=value.cards.filter(id=>id!=='goal');
  const ordered=[...visibleCards,...DASHBOARD_CARDS.filter(id=>id!=='goal'&&!visibleCards.includes(id))];
  return <View style={s.panel}>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setOpen(v=>!v)} style={s.button}><Text style={s.buttonText}>{open?'Stäng anpassning':'Anpassa startsidan'}</Text></Pressable>
