@@ -1,10 +1,10 @@
-import {buildPersonalTrends} from '../domain/personalTrends';
+import {buildPersonalTrends,type TrendDay} from '../domain/personalTrends';
 import {PersonalTrends} from '../components/PersonalTrends';
-import {Info} from 'lucide-react-native';
+import {Check,Info,Minus,Dot} from 'lucide-react-native';
 import React,{useMemo,useState} from 'react';
 import {Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
-import {calendarDaysInclusive,dayKey,savings,type Data} from '../domain';
+import {calendarDaysInclusive,dayKey,savings,target,type Data} from '../domain';
 
 type Props={data:Data;period:number;onPeriodChange:(days:number)=>void;clock:number;weekly:number[];todayCount:number;recentCravingsCount:number;cravingTriggers:[string,number][];cigaretteTriggers:[string,number][]};
 const fmt=(n:number)=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:0}).format(n);
@@ -25,6 +25,21 @@ return <Card style={{flex:1,minWidth:fontScale>1.3?150:compact?88:135,gap:8}}><L
 function Bars({values,clock}:{values:number[];clock:number}){
  const C=useThemeColors(); const styles=useThemeStyles(createStyles);
 const max=Math.max(1,...values);return <View style={styles.bars}>{values.map((n,i)=>{const d=new Date(clock);d.setHours(12,0,0,0);d.setDate(d.getDate()-(values.length-1-i));const label=['S','M','T','O','T','F','L'][d.getDay()];return <View key={i} accessible accessibilityRole="text" accessibilityLabel={`${dayKey(d)}: ${n} registrerade cigaretter${n===0?". Ingen cigarett registrerad; eventuell rökfri bekräftelse visas separat.":""}`} style={{flex:1,alignItems:'center',justifyContent:'flex-end',gap:6}}><Text style={{color:C.white,fontSize:12,fontWeight:'700'}}>{n}</Text><View style={{height:70,width:'100%',justifyContent:'flex-end',alignItems:'center'}}><View style={{height:Math.max(3,n/max*66),width:'68%',borderRadius:7,backgroundColor:n?C.lime:C.soft}}/></View><Text style={{color:C.dim,fontSize:11}}>{label}</Text></View>})}</View>}
+function SmokeFreeWeek({days}:{days:TrendDay[]}){
+ const colors=useThemeColors();
+ const styles=useThemeStyles(createStyles);
+ return <View style={styles.week}>
+  {days.map(day=>{
+   const recorded=day.entries>0;
+   const status=recorded?'Cigaretter registrerade':day.smokeFree?'Bekräftat rökfri':'Ingen rökfri avstämning';
+   const Icon=recorded?Dot:day.smokeFree?Check:Minus;
+   return <View key={day.day} accessible accessibilityRole="text" accessibilityLabel={`${day.day}. ${status}`} style={styles.day}>
+    <Icon size={20} color={recorded?colors.danger:day.smokeFree?colors.accent:colors.textMuted}/>
+    <Text style={styles.dayLabel}>{day.day.slice(-2).replace(/^0/,'')}</Text>
+   </View>;
+  })}
+ </View>;
+}
 export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,recentCravingsCount,cravingTriggers,cigaretteTriggers}:Props){
  const [showTrends,setShowTrends]=useState(false);
  const [section,setSection]=useState<'overview'|'health'|'economy'|'history'>('overview');
@@ -51,7 +66,7 @@ export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,
  }
  const triggerInsights=[...triggerOutcomes.entries()].sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0])).slice(0,3);
  const effectiveStrategies=[...strategyOutcomes.entries()].filter(([,counts])=>counts.yes>0).sort((a,b)=>b[1].yes-a[1].yes||a[0].localeCompare(b[0])).slice(0,3);
- const todayKey=dayKey(new Date(clock));
+ const smokeFreePlan=!!data.profile&&target(data.profile,new Date(clock))===0;
  const startKey=period===0?null:dayKey(new Date(periodStart(clock,period)));
  const periodEntries=data.entries.filter(e=>new Date(e.at).getTime()<=clock&&(period===0||new Date(e.at).getTime()>=periodStart(clock,period)));
  const startDate=data.profile?new Date(data.profile.originalStartAt??data.profile.startAt):null;
@@ -71,6 +86,7 @@ export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,
  const totalSavings=savings(data,new Date(clock));
  const previousSavings=period===0?0:savings(data,new Date(periodStart(clock,period)-1));
  const selectedSavings=Math.max(0,totalSavings-previousSavings);
+ const smokeFreeWeek=trends.recentDays.filter(day=>planStartKey!==null&&day.day>=planStartKey);
  const confirmedSmokeFreeDays=trends.smokeFreeDays.filter(key=>planStartKey!==null&&key>=planStartKey&&(startKey===null||key>=startKey)).length;
 
  return <View style={styles.screen}>
@@ -78,9 +94,23 @@ export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,
   <View style={styles.segment}>{([['Idag',1],['7 dagar',7],['30 dagar',30],['Totalt',0]] as const).map(([label,v])=><Pressable accessibilityRole="button" accessibilityState={{selected:period===v}} accessibilityLabel={`Visa statistik för ${label.toLowerCase()}`} key={label} onPress={()=>onPeriodChange(v)} style={[styles.segmentItem,period===v&&{backgroundColor:C.lime}]}><Text style={{color:period===v?C.onAccent:C.muted,fontWeight:'700',fontSize:12}}>{label}</Text></Pressable>)}</View>
 
   {section==='overview'?<>
-  <Heading>Cigaretter per dag</Heading><Card><View style={styles.sectionRow}><Text style={styles.muted}>Senaste sju dagarna</Text><Pressable accessibilityRole="button" accessibilityLabel="Om diagrammet" accessibilityState={{expanded:showChartInfo}} onPress={()=>setShowChartInfo(value=>!value)} style={{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'}}><Info size={20} color={C.accent}/></Pressable></View><Bars values={weekly} clock={clock}/>{showChartInfo?<Text style={styles.muted}>Diagrammet visar alltid de senaste sju dagarna, oavsett vald statistikperiod. Antalet registrerade cigaretter står ovanför varje stapel. En tom stapel innebär inte automatiskt en rökfri dag.</Text>:null}</Card>
-
-  <View style={styles.grid}><Stat compact label="Rökfria dagar" value={String(confirmedSmokeFreeDays)}/><Stat compact label="Uppskattat sparat" value={data.profile?fmt(totalSavings)+' kr':'–'}/><Stat compact label="Idag" value={String(todayCount)}/></View>
+  {smokeFreePlan?<>
+   <View style={styles.grid}><Stat label="Bekräftat rökfria dagar" value={String(confirmedSmokeFreeDays)}/><Stat label="Rökfria dagar i följd" value={String(confirmedStreak)}/></View>
+   <Card>
+    <Heading>Rökfria dagar</Heading>
+    <Text style={styles.muted}>Senaste sju dagarna</Text>
+    {smokeFreeWeek.length>0?<SmokeFreeWeek days={smokeFreeWeek}/>:<Text style={styles.muted}>Ingen planhistorik ännu.</Text>}
+    <View style={styles.weekLegend}>
+     <View style={styles.legendItem}><Check size={16} color={C.accent}/><Text style={styles.dayLabel}>Bekräftat rökfri</Text></View>
+     <View style={styles.legendItem}><Minus size={16} color={C.textMuted}/><Text style={styles.dayLabel}>Ingen rökfri avstämning</Text></View>
+     <View style={styles.legendItem}><Dot size={16} color={C.danger}/><Text style={styles.dayLabel}>Cigaretter registrerade</Text></View>
+    </View>
+   </Card>
+   <View style={styles.grid}><Stat compact label="Uppskattat sparat" value={fmt(totalSavings)+' kr'}/></View>
+  </>:<>
+   <View style={styles.grid}><Stat compact label="Rökfria dagar" value={String(confirmedSmokeFreeDays)}/><Stat compact label="Uppskattat sparat" value={data.profile?fmt(totalSavings)+' kr':'–'}/><Stat compact label="Registrerat idag" value={String(todayCount)}/></View>
+   <Card><Heading>Cigaretter per dag</Heading><View style={styles.sectionRow}><Text style={styles.muted}>Senaste sju dagarna</Text><Pressable accessibilityRole="button" accessibilityLabel="Om diagrammet" accessibilityState={{expanded:showChartInfo}} onPress={()=>setShowChartInfo(value=>!value)} style={styles.infoButton}><Info size={20} color={C.accent}/></Pressable></View><Bars values={weekly} clock={clock}/>{showChartInfo?<Text style={styles.muted}>Diagrammet visar alltid de senaste sju dagarna, oavsett vald statistikperiod. Antalet registrerade cigaretter står ovanför varje stapel. En tom stapel innebär inte automatiskt en rökfri dag.</Text>:null}</Card>
+  </>}
   <Text style={styles.muted}>Rökfria dagar bygger på dina bekräftade avstämningar. Noll registreringar räknas inte automatiskt som en rökfri dag.</Text>
   <Pressable accessibilityRole="button" onPress={()=>setSection('health')} style={styles.trendsToggle}><Text style={styles.cardTitle}>Din utveckling och dina milstolpar</Text><Text style={{color:C.accent}}>›</Text></Pressable>
   </>:null}
@@ -95,7 +125,9 @@ export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,
   <Heading>Din hälsa, i din takt</Heading>
   <Card style={{gap:10}}><Text style={styles.cardTitle}>Varje försök att sluta är värdefullt</Text><Text style={styles.muted}>Att sluta röka är ett av de viktigaste stegen för att minska riskerna med tobaksrökning. Förändringar i kroppen kan komma gradvis och ser olika ut för olika personer.</Text><Text style={styles.muted}>Appen mäter inte lungfunktion, blodtryck eller andra medicinska värden. Registreringar och rökfria dagar är dina egna uppgifter, inte en medicinsk hälsobedömning.</Text><Text style={styles.muted}>Om det känns svårt kan du använda SOS-stödet och fortsätta med din plan utan att börja om med din historik.</Text></Card>
 </>:null}
-  {section==='history'?<>  <Card style={{padding:19,borderColor:C.border}}><Label>REGISTRERINGAR</Label><Text style={styles.heroNumber}>{periodEntries.length}</Text><Text style={styles.muted}>{period===0?'Alla registreringar':'Kalenderdagar inklusive idag'}</Text></Card>
+  {section==='history'?<>
+  {smokeFreePlan?<Card><Heading>Cigaretter per dag</Heading><Text style={styles.muted}>Registreringar under de senaste sju dagarna</Text><Bars values={weekly} clock={clock}/></Card>:null}
+  <Card style={{padding:19,borderColor:C.border}}><Label>REGISTRERINGAR</Label><Text style={styles.heroNumber}>{periodEntries.length}</Text><Text style={styles.muted}>{period===0?'Alla registreringar':'Kalenderdagar inklusive idag'}</Text></Card>
   <Text style={styles.muted}>Rökfria dagar räknas bara när dagen har bekräftats och ligger inom vald period. Dagar utan registrering räknas inte automatiskt som rökfria.</Text>
   <View style={styles.grid}><Stat label="REGISTRERAT IDAG" value={String(todayCount)}/><Stat label="BEKRÄFTAT RÖKFRIA DAGAR" value={String(confirmedSmokeFreeDays)}/><Stat label="UPPSKATTAT SPARAT TOTALT" value={data.profile?fmt(totalSavings)+" kr":"–"}/><Stat label="UPPSKATTAT SPARAT UNDER PERIODEN" value={data.profile?fmt(selectedSavings)+" kr":"–"}/><Stat label="TOTALT REGISTRERAT" value={String(data.entries.filter(e=>Number.isFinite(Date.parse(e.at))&&Date.parse(e.at)<=clock).length)}/><Stat label="REGISTRERAT SNITT PER DAG" value={observedDays>0?averagePerDay.toLocaleString("sv-SE",{maximumFractionDigits:1}):"–"}/><Stat label="MOT STARTNIVÅ" value={reductionPercent===null?"–":(reductionPercent>0?"+":"")+reductionPercent+" %"}/></View>
   <Text style={styles.muted}>{observedDays===0?"Ingen planhistorik ännu. Statistik visas när du har startat en plan.":`Genomsnittet bygger på ${entriesDuringPlan.length} registreringar under ${observedDays} kalenderdagar sedan planens ursprungliga start inom vald period. Tidigare registreringar bevaras men räknas inte in i planens genomsnitt. Dagar utan registrering ingår men bevisar inte rökfrihet. Positiv procentsats betyder färre registrerade cigaretter än din angivna startnivå.`}</Text>
@@ -113,14 +145,21 @@ export function StatsScreen({data,period,onPeriodChange,clock,weekly,todayCount,
   </Card>
   <Card style={{gap:12}}><Label>VANLIGA SITUATIONER VID CIGARETTER</Label>{cigaretteTriggers.length===0?<Text style={styles.muted}>Välj en situation när du registrerar en cigarett för att se mönster här.</Text>:cigaretteTriggers.slice(0,5).map(([name,n])=><View key={name} style={styles.sectionRow}><Text style={styles.cardTitle}>{name}</Text><Text style={styles.muted}>{n} st</Text></View>)}<Text style={styles.muted}>Statistiken bygger på dina egna registreringar de senaste 30 dagarna. Den visar mönster, inte medicinska slutsatser.</Text></Card>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:showTrends}} onPress={()=>setShowTrends(value=>!value)} style={styles.trendsToggle}><View style={{gap:4,flex:1}}><Text style={styles.cardTitle}>Fördjupade trender</Text><Text style={styles.muted}>Veckor, mönster och personliga rekord</Text></View><Text style={{color:C.accent,fontSize:22}}>{showTrends?'−':'+'}</Text></Pressable>
-  {showTrends?<PersonalTrends trends={trends}/>:null}</>:null}
+  {showTrends?<PersonalTrends trends={trends}/>:null}
+</>:null}
  </View>;
 }
 const createStyles=(C:ThemeColors)=>StyleSheet.create({
  screen:{gap:16},trendsToggle:{flexDirection:'row',alignItems:'center',gap:16,minHeight:72,paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.border},card:{backgroundColor:C.surface,borderRadius:16,borderWidth:1,borderColor:C.border,padding:16,gap:14},
- label:{fontSize:11,fontWeight:'800',letterSpacing:1.5,color:C.lime},heading:{fontSize:19,fontWeight:'800',color:C.white},
+ label:{fontSize:13,fontWeight:'600',color:C.textMuted},heading:{fontSize:19,fontWeight:'700',color:C.white},
  heroNumber:{fontSize:40,fontWeight:'900',color:C.white},statValue:{fontSize:26,fontWeight:'800',color:C.white},cardTitle:{fontSize:16,fontWeight:'800',color:C.white},
  muted:{fontSize:15,lineHeight:23,color:C.dim},grid:{flexDirection:'row',flexWrap:'wrap',gap:10},sectionRow:{flexWrap:'wrap',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
  segment:{flexDirection:'row',flexWrap:'wrap',gap:5,padding:5,backgroundColor:C.elevated,borderRadius:15},segmentItem:{flex:1,minWidth:64,minHeight:48,justifyContent:'center',paddingVertical:11,borderRadius:11,alignItems:'center'},
+ infoButton:{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'},
+ week:{flexDirection:'row',flexWrap:'wrap',gap:6},
+ day:{flexGrow:1,minWidth:33,alignItems:'center',paddingVertical:8,paddingHorizontal:3,gap:5,backgroundColor:C.elevated,borderRadius:10},
+ dayLabel:{fontSize:12,color:C.textMuted,flexShrink:1},
+ weekLegend:{flexDirection:'row',flexWrap:'wrap',gap:8},
+ legendItem:{flexDirection:'row',alignItems:'center',gap:4,maxWidth:'100%'},
  bars:{minHeight:120,flexDirection:'row',alignItems:'flex-end',gap:8},progressTrack:{height:9,borderRadius:5,backgroundColor:C.soft,overflow:'hidden'},progressFill:{height:'100%',backgroundColor:C.lime,borderRadius:5},
 });

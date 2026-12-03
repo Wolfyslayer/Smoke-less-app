@@ -243,3 +243,19 @@ test('Plan shows a smoke-free plan at zero without changing the saved reduction 
  assert.match(themed('dark',React.createElement(PlanScreen,{...props,goal:1})),/Kommande mål/);
  assert.equal(profile.mode,'reduce');
 });
+
+test('Statistics switches to confirmed smoke-free days when tapering reaches zero',()=>{
+ const {StatsScreen}=load('src/screens/StatsScreen.tsx');
+ const profile={mode:'reduce',baseline:2,packSize:20,packPrice:85,speed:'fast',startAt:new Date(2026,10,11,12).toISOString(),dailyTargetOverride:null};
+ const clock=new Date(2026,10,15,12).getTime();
+ const entries=[{id:'one',at:new Date(2026,10,13,12).toISOString()}];
+ const checkins=[{date:'2026-11-14',complete:true,smokeFree:true}];
+ const props={data:{profile,entries,checkins,cravings:[]},clock,period:7,weekly:[0,0,0,0,1,0,0],todayCount:0,recentCravingsCount:0,cravingTriggers:[],cigaretteTriggers:[],onPeriodChange:()=>{}};
+ const html=themed('dark',React.createElement(StatsScreen,props));
+ assert.match(html,/Rökfria dagar i följd/);
+ assert.match(html,/2026-11-14\. Bekräftat rökfri/);
+ assert.match(html,/2026-11-15\. Ingen rökfri avstämning/);
+ assert.match(html,/2026-11-13\. Cigaretter registrerade/);
+ assert.doesNotMatch(html,/Cigaretter per dag/);
+ assert.match(themed('light',React.createElement(StatsScreen,{...props,clock:clock-86400000})),/Cigaretter per dag/);
+});

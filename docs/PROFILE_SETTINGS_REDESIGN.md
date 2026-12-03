@@ -74,7 +74,7 @@ Secondary screens: align settings, account, onboarding, history, benefits, SOS, 
 4. Home customization editor, migration, persistence and regression tests.
 5. Plan redesigned. A zero target now opens the smoke-free plan, including after tapering. Earlier plan settings and details remain accessible. Android visual acceptance is pending.
 6. Register redesigned.
-7. Stats redesigned.
+7. Stats redesigned. At zero target the overview leads with confirmed smoke-free days and streaks, with a week view distinguishing confirmed days, missing check-ins, and cigarettes. The cigarette chart remains available in History. Device validation remains open.
 8. Secondary screen consistency and accepted Profile preserved.
 9. Automated regression/CI and physical visual acceptance: before/after for each tab and editor, dark/light/system, quit/reduce, guest/account, large text/display, TalkBack, Android back, safe areas, offline and persistence failures. Owner explicitly accepts visuals; CI alone is insufficient.
 

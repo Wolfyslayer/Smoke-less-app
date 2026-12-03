@@ -531,6 +531,10 @@ Evidens: PHASE_31_ANDROID_REGRESSION.md. TypeScript, 344 ordinarie + 10 storage 
 
 **Gräns:** Efter fas 31.0 enligt roadmapen. En fas = en PR, 8 fasta huvudpunkter × 4 fasta delpunkter. Påbörja inte medan fas 25/27 är aktiv. Inga produktionsdriftsättningar, raderingar av verkliga konton eller publicering utan uttryckligt godkännande.
 
+### Design V2
+
+Hem, Plan och Statistik har påbörjats i PR #184. Dagsmålet noll aktiverar den rökfria vyn även efter nedtrappning. [Separat V2-checklista](PROFILE_SETTINGS_REDESIGN.md#v2-acceptance-09-separate-from-prior-phase)
+
 ### Fas 32.0 – fast checklista (8 × 4 = 32)
 
 **Status:** Kodmilstolpe: 6/8 huvudpunkter (75 %), 28/32 delpunkter (87,5 %). Isolerad säkerhets-CI grön på 3801bdb; nästa push inväntar CI. Prestandaprofilering och slutacceptans är öppna.
