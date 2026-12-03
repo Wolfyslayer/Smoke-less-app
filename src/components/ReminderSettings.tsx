@@ -5,6 +5,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+import {AppCard} from './ui';
 import {SettingsSwitch} from './SettingsSwitch';
 import {createReminderService} from '../reminderService';
 import {ReminderError,reminderDefaults,type ReminderSettings as Settings} from '../domain/reminders';
@@ -110,16 +111,23 @@ export function ReminderSettings(){
   if(results[2].status==='rejected')throw new ReminderError('Notiser är avstängda. Redan visade notiser kunde inte tas bort.');
  });
  const openSettings=()=>void Linking.openSettings().catch(()=>setStatus('Kunde inte öppna Android-inställningarna.'));
- return <View style={styles.card}>
-  <Text accessibilityRole="header" style={styles.heading}>Påminnelser på den här enheten</Text>
+ return <View style={styles.screen}>
+  <AppCard style={styles.card}>
+  <Text accessibilityRole="header" style={styles.heading}>Notiser på den här enheten</Text>
   <Text style={styles.text}>Frivilligt stöd utan uppgifter om din plan eller historik på låsskärmen. Inställningarna gäller hela enheten, även vid kontobyte. Appnamnet kan synas. Behörighet efterfrågas först när du aktiverar.</Text>
   <SettingsSwitch label="Alla notiser" value={settings.master} disabled={!ready||busy||Platform.OS==='web'} onValueChange={value=>void changeMaster(value)}/>
+  </AppCard>
+  <AppCard style={styles.card}>
+  <Text accessibilityRole="header" style={styles.heading}>Påminnelser och tysta tider</Text>
   {switchButton('checkin','Avstämning')}
   {settings.checkin&&<><View accessibilityRole="radiogroup" style={styles.section}>{(['daily','weekly'] as const).map(frequency=><Pressable key={frequency} accessibilityRole="radio" accessibilityState={{checked:settings.frequency===frequency,disabled:!ready||busy}} disabled={!ready||busy} onPress={()=>void run(async()=>{await save({...settings,frequency},false);})} style={styles.button}><Text style={styles.text}>{frequency==='daily'?'Dagligen':'Varje måndag'}</Text></Pressable>)}</View><Text style={styles.text}>Tid för avstämning</Text><View style={styles.row}>{field('hour','Timme för avstämning, 0 till 23')}{field('minute','Minut för avstämning, 0 till 59')}</View></>}
   {switchButton('risk','Förberedelse inför en risksituation')}
   {settings.risk&&<><Text style={styles.text}>Välj en tid före en situation du vill förbereda dig för. Dagligen. Ingen beskrivning sparas.</Text><View style={styles.row}>{field('riskHour','Timme för förberedelse, 0 till 23')}{field('riskMinute','Minut för förberedelse, 0 till 59')}</View></>}
   {switchButton('quiet','Tysta tider')}
   {settings.quiet&&<><Text style={styles.text}>Från hel timme till hel timme. Samma timme betyder tyst hela dygnet. Tider inom fönstret kan inte aktiveras.</Text><View style={styles.row}>{field('quietStart','Tyst från timme, 0 till 23')}{field('quietEnd','Tyst till timme, 0 till 23')}</View></>}
+  </AppCard>
+  <AppCard style={styles.card}>
+  <Text accessibilityRole="header" style={styles.heading}>Behörighet och status</Text>
   {retryAllowed&&settings.master?<Pressable accessibilityRole="button" disabled={busy} onPress={()=>void run(async()=>{await save(settings,true);})} style={styles.button}><Text style={styles.link}>Försök aktivera påminnelser igen</Text></Pressable>:null}
   {Platform.OS==='android'?<>
    {permission===false?<Text accessibilityLiveRegion="polite" style={styles.text}>Android har inte gett appen notisbehörighet.</Text>:null}
@@ -127,8 +135,9 @@ export function ReminderSettings(){
   </>:null}
   {!ready&&<Pressable accessibilityRole="button" disabled={busy} onPress={()=>void read()} style={styles.button}><Text style={styles.link}>Läs inställningar igen</Text></Pressable>}
   <Text accessibilityLiveRegion="polite" style={styles.text}>{status}</Text>
-  {ready?<PreviewPushSettings settings={settings}/>:null}
   <Text style={styles.text}>Tiderna följer telefonens lokala tidszon. Reglage sparas direkt. En ändrad tid sparas när du lämnar fältet. Saknade registreringar används inte för att skicka fler notiser. Du kan också stänga av notiser i telefonens inställningar.</Text>
+  </AppCard>
+  {ready?<PreviewPushSettings settings={settings}/>:null}
  </View>;
 }
-const createStyles=(C:ThemeColors)=>StyleSheet.create({card:{gap:12,padding:18,borderRadius:16,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},section:{gap:8},heading:{fontSize:19,fontWeight:'800',color:C.white},text:{fontSize:14,lineHeight:21,color:C.dim},link:{fontSize:15,fontWeight:'800',color:C.lime},row:{flexDirection:'row',gap:12},input:{flex:1,minWidth:0,minHeight:48,padding:12,fontSize:16,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.elevated},button:{minHeight:48,padding:12,justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:12}});
+const createStyles=(C:ThemeColors)=>StyleSheet.create({screen:{gap:12},card:{gap:10,padding:14,borderRadius:18,borderWidth:1,borderColor:C.border},section:{gap:8},heading:{fontSize:17,fontWeight:'700',color:C.text},text:{fontSize:14,lineHeight:21,color:C.dim},link:{fontSize:15,fontWeight:'800',color:C.lime},row:{flexDirection:'row',gap:12},input:{flex:1,minWidth:0,minHeight:48,padding:12,fontSize:16,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.elevated},button:{minHeight:48,padding:12,justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:12}});

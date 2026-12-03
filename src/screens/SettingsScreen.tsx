@@ -19,7 +19,6 @@ import type {PrepareUpdateReload} from '../updates/previewUpdateService';
 type Props={prepareUpdateReload?:PrepareUpdateReload;data:Data;tab?:SettingsTab;onNavigate:(tab:Tab)=>void};
 export function validReminderTime(hourText:string,minuteText:string){return /^[0-9]{1,2}$/.test(hourText)&&/^[0-9]{1,2}$/.test(minuteText)&&Number(hourText)<=23&&Number(minuteText)<=59}
 export function reminderStatusMessage(optedIn:boolean,permissionGranted:boolean,hasSavedId:boolean,hasScheduledId:boolean){if(!optedIn)return 'Påminnelser är avstängda.';if(!permissionGranted)return 'Notisbehörighet saknas. Tillåt notiser i telefonens inställningar och aktivera sedan påminnelsen igen.';return hasSavedId&&hasScheduledId?'Påminnelse är schemalagd och notiser är tillåtna.':'Ingen aktiv påminnelse hittades. Tryck Aktivera påminnelse för att schemalägga.'}
-const Card=({children,style}:{children:React.ReactNode;style?:React.ComponentProps<typeof AppCard>['style']})=><AppCard tone="surface" style={style}>{children}</AppCard>;
 export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
  const preview=Constants.expoConfig?.extra?.appVariant==='preview';
  const {mode}=useAppTheme();
@@ -30,12 +29,12 @@ export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
  if(tab==='updates')return preview?<PreviewUpdateSettings prepareReload={prepareUpdateReload}/>:null;
  if(tab==='feedback')return preview?<BetaFeedbackSettings/>:null;
  return <View style={{gap:16}}>
-  <SettingsGroup title="PERSONLIGA INSTÄLLNINGAR">
+  <SettingsGroup title="Personliga inställningar">
    <SettingsRow title="Utseende" description={modeLabel} icon={Palette} onPress={()=>onNavigate('appearance')}/>
    <SettingsRow title="Notiser" description="Påminnelser och tysta tider" icon={Bell} onPress={()=>onNavigate('notifications')}/>
    <SettingsRow title="Android-widgetar" description="Innehåll och integritet på hemskärmen" icon={LayoutGrid} onPress={()=>onNavigate('widgets')} last/>
   </SettingsGroup>
-  {preview&&<SettingsGroup title="APP OCH SUPPORT">
+  {preview&&<SettingsGroup title="App och support">
    <SettingsRow title="Appuppdateringar" description="Sök efter OTA-uppdateringar och öppna betaportalen" icon={Download} onPress={()=>onNavigate('updates')}/>
    <SettingsRow title="Feedback och felrapport" description="Rapportera ett problem eller föreslå en förbättring" icon={MessageSquare} onPress={()=>onNavigate('feedback')} last/>
   </SettingsGroup>}
@@ -64,20 +63,20 @@ function WidgetSettings({data}:{data:Data}){
  };
 
  return <View style={{gap:16}}>
-  <Card>
+  <AppCard style={styles.card}>
    <Text accessibilityRole="header" style={styles.heading}>Dagens framsteg</Text>
    <SettingsSwitch label="Visa dagens antal och mål" value={widgetEnabled} disabled={widgetBusy} onValueChange={()=>void toggleWidget()}/>
    <Text style={styles.muted}>Den vanliga och kompakta widgeten kan visa dagens antal och mål på hemskärmen när du tillåter det.</Text>
    {widgetMessage?<Text accessibilityLiveRegion="polite" style={styles.muted}>{widgetMessage}</Text>:null}
-  </Card>
-  <Card>
+  </AppCard>
+  <AppCard style={styles.card}>
    <Text accessibilityRole="header" style={styles.heading}>Genvägar</Text>
    <Text style={styles.muted}>Registrera och SOS öppnar motsvarande vy. Registreringsgenvägen sparar ingen cigarett automatiskt. Genvägarna visar inga personliga uppgifter.</Text>
-  </Card>
-  <Card>
+  </AppCard>
+  <AppCard style={styles.card}>
    <Text accessibilityRole="header" style={styles.heading}>Lägg till en widget</Text>
    <Text style={styles.muted}>Håll ned på en tom plats på Androids hemskärm, öppna Widgetar och sök efter Smoke Less.</Text>
-  </Card>
+  </AppCard>
  </View>;
 }
-const createStyles=(C:ThemeColors)=>StyleSheet.create({heading:{fontSize:17,fontWeight:'700',color:C.text},muted:{fontSize:15,color:C.muted,lineHeight:23}});
+const createStyles=(C:ThemeColors)=>StyleSheet.create({card:{gap:10,padding:14,borderRadius:18,borderWidth:1,borderColor:C.border},heading:{fontSize:17,fontWeight:'700',color:C.text},muted:{fontSize:15,color:C.muted,lineHeight:23}});
