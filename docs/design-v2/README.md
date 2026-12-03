@@ -14,7 +14,9 @@ Framstegscirkeln ligger i samma rad som dagens värden eller avstämningsstatus
 så att kortet blir lägre. I nedtrappning visar cirkeln hur många som är kvar.
 Bredvid den visas registrerade cigaretter och dagens mål. I Sluta helt
 visar cirkeln faktiskt antal, medan avstämningsstatus och knappen ligger
-bredvid den. Vid stor text eller på smala skärmar får innehållet
+bredvid den. Samma layout visas automatiskt när en nedtrappningsplan
+når noll som dagsmål. Planens valda metod behålls och en rökfri dag kräver
+fortfarande en aktiv avstämning. Vid stor text eller på smala skärmar får innehållet
 brytas till två rader. Registrera, SOS och tillämplig avstämning ligger
 före de valfria översiktskorten.
 

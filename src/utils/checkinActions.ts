@@ -1,4 +1,4 @@
-import {dayKey,type Data} from '../domain';
+import {dayKey,target,type Data} from '../domain';
 
 /** Mark a day as checked in, replacing an earlier check-in for that date. */
 export function confirmDailyCheckin(data:Data,date:string,todayCount:number):Data{
@@ -7,7 +7,7 @@ export function confirmDailyCheckin(data:Data,date:string,todayCount:number):Dat
 
 export function setSmokeFreeToday(data:Data,shownDay:string,confirmed:boolean,now=new Date()):Data{
  const date=dayKey(now);
- if(data.profile?.mode!=='quit'||shownDay!==date)return data;
+ if(!data.profile||shownDay!==date||target(data.profile,now)!==0)return data;
  const current=data.checkins.find(checkin=>checkin.date===date);
  if(!confirmed&&!(current?.complete&&current.smokeFree))return data;
  if(confirmed&&(current?.complete&&current.smokeFree||data.entries.some(entry=>{

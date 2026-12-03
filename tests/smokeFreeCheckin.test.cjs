@@ -41,6 +41,21 @@ test('explicit confirmation, undo and later cigarette registration use the same 
  assert.equal(setSmokeFreeToday(reduction,date,true),reduction);
 });
 
+test('reduction reaches zero naturally or on the planned quit date without changing mode',()=>{
+ const now=new Date(2026,11,3,12);
+ const date=dayKey(now);
+ const profile={mode:'reduce',speed:'fast',baseline:2,startAt:new Date(2026,10,29,12).toISOString(),dailyTargetOverride:null};
+ const automatic={...data(),profile};
+ const before=new Date(2026,11,2,12);
+ assert.equal(setSmokeFreeToday(automatic,dayKey(before),true,before),automatic);
+ for(const current of [automatic,{...automatic,profile:{...profile,plannedQuitAt:now.toISOString(),dailyTargetOverride:1}}]){
+  const checked=setSmokeFreeToday(current,date,true,now);
+  assert.deepEqual(normalize(checked.checkins),[{date,complete:true,smokeFree:true}]);
+  assert.equal(checked.profile,current.profile);
+  assert.equal(setSmokeFreeToday(checked,date,false,now).checkins[0].complete,false);
+ }
+});
+
 test('offline undo writes only against the observed revision and another device adopts it',()=>{
  const a=reconcileCheckins(data([undone]),data([confirmed]),versions,observed,Date.now());
  assert.deepEqual(normalize(a.writes),[{checkin:undone,expected:{checkin:confirmed,revision:3}}]);

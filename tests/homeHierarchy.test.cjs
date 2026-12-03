@@ -15,9 +15,13 @@ test('zero goal and exceeded goal preserve actual counts and supportive language
 test('incomplete check-in remains actionable and maintenance does not duplicate check-in',()=>{
  const incomplete=render(React.createElement(Home,{...props,data:{...props.data,checkins:[{date:props.today,complete:false,smokeFree:true}]}}));assert.ok(incomplete.includes('Bekräfta dagens registreringar'));
  const maintained=render(React.createElement(Home,{...props,maintenancePanel:React.createElement('article',null,'maintenance check-in')}));assert.ok(maintained.includes('maintenance check-in'));assert.ok(!maintained.includes('progress '));assert.ok(!maintained.includes('Bekräfta dagens registreringar'));
+ const zero=render(React.createElement(Home,{...props,goal:0,maintenancePanel:React.createElement('article',null,'maintenance support'),smokeFreeCheckin:React.createElement('button',null,'smoke-free check-in')}));assert.ok(zero.includes('progress 0/0'));assert.ok(zero.includes('maintenance support'));assert.ok(zero.includes('smoke-free check-in'));
 });
 test('dashboard renders selected goal before actions regardless of stored order, while respecting hidden goal',()=>{
  for(const cards of [['savings','goal'],[]]){const Dashboard=dashboard(cards);const html=render(React.createElement(Dashboard,{...props,goalCard:React.createElement('article',null,'GOAL'),actions:React.createElement('button',null,'ACTION')}));assert.ok(html.includes('ACTION'));assert.equal(html.includes('GOAL'),cards.includes('goal'));if(cards.length)assert.ok(html.indexOf('GOAL')<html.indexOf('ACTION'));assert.ok(!html.includes('editor'));}
+ const Dashboard=dashboard([]);
+ const forced=render(React.createElement(Dashboard,{...props,alwaysShowGoal:true,goalCard:React.createElement('article',null,'GOAL')}));
+ assert.ok(forced.includes('GOAL'));
 });
 
 test('compact overview shows only the selected summary cards without opening customization',()=>{

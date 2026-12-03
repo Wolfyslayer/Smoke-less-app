@@ -54,8 +54,9 @@ export function HomeScreen({smokeFreeCheckin,maintenancePanel,journeyPanel,uid,c
      ?'Ta dagen i din egen takt. Registrera det som händer och ge dig själv utrymme att lyckas.'
      :'Du följer dina vanor steg för steg. Varje registrering hjälper dig framåt.';
  return <View style={styles.screen}>
-  <DashboardOverview uid={uid} clock={clock} data={data} duration={duration} weekly={weekly} actions={<View style={styles.grid}><Tile icon={PlusCircle} title="Registrera" featured onPress={onRegister}/><Tile icon={LifeBuoy} title="SOS · Jag är röksugen" onPress={onSOS}/></View>} goalCard={maintenancePanel??<DailyProgressShareArtwork todayCount={todayCount} dailyGoal={goal}/>}/>
+  <DashboardOverview alwaysShowGoal={goal===0} uid={uid} clock={clock} data={data} duration={duration} weekly={weekly} actions={<View style={styles.grid}><Tile icon={PlusCircle} title="Registrera" featured onPress={onRegister}/><Tile icon={LifeBuoy} title="SOS · Jag är röksugen" onPress={onSOS}/></View>} goalCard={(goal>0?maintenancePanel:null)??<DailyProgressShareArtwork todayCount={todayCount} dailyGoal={goal}/>}/>
   {smokeFreeCheckin}
+  {goal===0?maintenancePanel:null}
   <Text style={styles.muted}>{encouragement}</Text>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:supportOpen}} onPress={()=>setSupportOpen(v=>!v)} style={styles.recoveryLink}><Text style={styles.link}>{supportOpen?'Dölj stöd och fördjupning':'Stöd och fördjupning'}</Text></Pressable>
   {supportOpen?<View style={{gap:16}}>
