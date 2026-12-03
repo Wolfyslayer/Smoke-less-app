@@ -54,7 +54,7 @@ export function HomeScreen({smokeFreeCheckin,maintenancePanel,journeyPanel,uid,c
      ?'Ta dagen i din egen takt. Registrera det som händer och ge dig själv utrymme att lyckas.'
      :'Du följer dina vanor steg för steg. Varje registrering hjälper dig framåt.';
  return <View style={styles.screen}>
-  <DashboardOverview uid={uid} clock={clock} data={data} duration={duration} weekly={weekly} actions={<View style={styles.grid}><Tile icon={PlusCircle} title="Registrera" featured onPress={onRegister}/><Tile icon={LifeBuoy} title="SOS · Jag är röksugen" onPress={onSOS}/></View>} goalCard={<HomeProgressCard count={todayCount} goal={goal} checkin={smokeFreeCheckin}/>}/>
+  <DashboardOverview uid={uid} clock={clock} data={data} duration={duration} weekly={weekly} actions={<><View style={styles.grid}><Tile icon={PlusCircle} title="Registrera" featured onPress={onRegister}/><Tile icon={LifeBuoy} title="SOS · Jag är röksugen" onPress={onSOS}/></View>{!maintenancePanel&&!smokeFreeCheckin?<Card><Label>DAGLIG AVSTÄMNING</Label><Text style={styles.cardTitle}>{checkin?'Dagen är avstämd':'Har du registrerat alla dagens cigaretter?'}</Text>{!checkin?<Pressable accessibilityRole="button" accessibilityLabel="Bekräfta dagens registreringar" accessibilityHint="Markerar dagens registreringar som avstämda" onPress={onConfirmToday} style={styles.button}><Text style={styles.buttonText}>Bekräfta dagens registreringar</Text></Pressable>:<Text style={styles.muted}>{checkin.smokeFree?'Bekräftat rökfri dag':'Registreringarna är bekräftade'}</Text>}</Card>:null}</>} goalCard={<HomeProgressCard count={todayCount} goal={goal} checkin={smokeFreeCheckin}/>}/>
   {maintenancePanel}
   <Text style={styles.muted}>{encouragement}</Text>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:supportOpen}} onPress={()=>setSupportOpen(v=>!v)} style={styles.recoveryLink}><Text style={styles.link}>{supportOpen?'Dölj stöd och fördjupning':'Stöd och fördjupning'}</Text></Pressable>
@@ -83,7 +83,6 @@ export function HomeScreen({smokeFreeCheckin,maintenancePanel,journeyPanel,uid,c
 
 
   </View>:null}
-  {!maintenancePanel&&!smokeFreeCheckin?<Card><Label>DAGLIG AVSTÄMNING</Label><Text style={styles.cardTitle}>{checkin?'Dagen är avstämd':'Har du registrerat alla dagens cigaretter?'}</Text>{!checkin?<Pressable accessibilityRole="button" accessibilityLabel="Bekräfta dagens registreringar" accessibilityHint="Markerar dagens registreringar som avstämda" onPress={onConfirmToday} style={styles.button}><Text style={styles.buttonText}>Bekräfta dagens registreringar</Text></Pressable>:<Text style={styles.muted}>{checkin.smokeFree?'Bekräftat rökfri dag':'Registreringarna är bekräftade'}</Text>}</Card>:null}
  </View>;
 }
 const createStyles=(C:ThemeColors)=>StyleSheet.create({

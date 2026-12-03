@@ -18,13 +18,17 @@ export function useDashboardPreferences(uid:string|null){
   });
   return ()=>{++generation.current;};
  },[key,uid]);
- const update=useCallback((value:DashboardPreferences)=>{
-  if(state.key!==key||!state.ready)return;
+ const update=useCallback(async(value:DashboardPreferences):Promise<boolean>=>{
+  if(currentKey.current!==key||state.key!==key||!state.ready)return false;
   const request=++generation.current;
-  setState({key,value,ready:true,error:null});
-  void store.save(uid,value).catch(()=>{
-   if(currentKey.current===key&&generation.current===request)setState(current=>({...current,error:'Kortvalen kunde inte sparas. Försök ändra dem igen.'}));
-  });
+  try{
+   await store.save(uid,value);
+   if(currentKey.current!==key||generation.current!==request)return false;
+   setState({key,value,ready:true,error:null});
+   return true;
+  }catch{
+   return false;
+  }
  },[key,uid,state.key,state.ready]);
  // Never render a previous account's layout during the effect transition.
  return {value:state.key===key?state.value:defaultDashboardPreferences(),ready:state.key===key&&state.ready,error:state.key===key?state.error:null,update};

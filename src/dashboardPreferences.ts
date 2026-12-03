@@ -1,17 +1,22 @@
 import {assertAccountWritable,writeAccountScoped} from './accountDeletionSafety';
 export const DASHBOARD_CARDS=['goal','time','savings','progress','cravings','milestone'] as const;
 export type DashboardCard=typeof DASHBOARD_CARDS[number];
-export type DashboardPreferences={version:1;cards:DashboardCard[]};
+export const RESIZABLE_DASHBOARD_CARDS=['time','savings','cravings'] as const;
+export type ResizableDashboardCard=typeof RESIZABLE_DASHBOARD_CARDS[number];
+export type DashboardPreferences={version:1;cards:DashboardCard[];wide?:ResizableDashboardCard[]};
 const defaults:readonly DashboardCard[]=['goal','time','savings','progress'];
 export const defaultDashboardPreferences=():DashboardPreferences=>({version:1,cards:[...defaults]});
 
 export function normalizeDashboardPreferences(value:unknown):DashboardPreferences{
  if(!value||typeof value!=='object'||!('version' in value)||value.version!==1||!('cards' in value)||!Array.isArray(value.cards))return defaultDashboardPreferences();
- return {version:1,cards:[...new Set(value.cards.filter((id):id is DashboardCard=>DASHBOARD_CARDS.includes(id)))]};
+ const cards=[...new Set(value.cards.filter((id):id is DashboardCard=>DASHBOARD_CARDS.includes(id)))];
+ const requested:unknown[]='wide' in value&&Array.isArray(value.wide)?value.wide:[];
+ const wide=RESIZABLE_DASHBOARD_CARDS.filter(id=>requested.includes(id));
+ return wide.length?{version:1,cards,wide}:{version:1,cards};
 }
 export function toggleDashboardCard(value:DashboardPreferences,id:DashboardCard):DashboardPreferences{
  const current=normalizeDashboardPreferences(value);
- return {version:1,cards:current.cards.includes(id)?current.cards.filter(card=>card!==id):[...current.cards,id]};
+ return {...current,cards:current.cards.includes(id)?current.cards.filter(card=>card!==id):[...current.cards,id]};
 }
 export function moveDashboardCard(value:DashboardPreferences,id:DashboardCard,direction:-1|1):DashboardPreferences{
  const current=normalizeDashboardPreferences(value),index=current.cards.indexOf(id),next=index+direction;

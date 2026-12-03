@@ -65,11 +65,11 @@ Avbryt återställer den sparade layouten. Återställ laddar standardlayouten i
 utkastet efter bekräftelse. Tillbaka varnar om osparade ändringar och ett
 kontobyte stänger utkastet.
 
-Den befintliga versionen sparar en ordnad lista med stabila kort-ID:n i
-enhetens gäst- eller kontospecifika lagring. Förslaget är att läsa den gamla
-listan vid första V2-läsningen, bevara ordning och synlighet för kända valfria
-kort och flytta framstegscirkeln till den fasta delen. Den nya layouten sparas
-med egen version. Ingen molnmigrering behövs för layoutpreferensen.
+Layouten använder den befintliga gäst- eller kontospecifika lagringen och
+läser gamla val på samma nyckel. Kända kort och sektioner behåller sin
+synlighet och ordning, medan framstegscirkeln alltid ligger först. Helbredd
+sparas som ett valfritt fält för kort som går att storleksändra. På smala
+skärmar eller vid stor text visas de i helbredd. Ingen molnmigrering behövs.
 
 <img src="editor.png" alt="Layoutredigerare med utkast, fasta delar, synlighetskontroller och flytt upp eller ned" width="376">
 
@@ -87,5 +87,5 @@ V2 **0/9 accepterade**. Kod, preferenslagring och publicerad webbplats är
 inventerade. Android-förebilder för denna iteration saknas i den tillgängliga
 miljön. De ska tas på den befintliga versionen före skärmändringarna och
 jämföras med motsvarande efterbilder, med samma tema, skärmstorlek och
-exempeldata. Förslagen väntar på ägarens visuella godkännande. Ingen
-appimplementation eller publicering ingår i detta underlag.
+exempeldata. Ägaren har godkänt att implementationen påbörjas. Slutlig visuell
+acceptans och Android-bilder återstår.

@@ -259,3 +259,44 @@ test('Statistics switches to confirmed smoke-free days when tapering reaches zer
  assert.doesNotMatch(html,/Cigaretter per dag/);
  assert.match(themed('light',React.createElement(StatsScreen,{...props,clock:clock-86400000})),/Cigaretter per dag/);
 });
+
+test('layout editor previews changes before save and confirms discarding a draft',()=>{
+ const {DashboardEditor}=load('src/components/DashboardEditor.tsx');
+ const saved={version:1,cards:['goal','time','savings']};
+ let writes=0,closes=0;
+ const props={value:saved,onSave:async()=>{writes++;return true;},onClose:()=>closes++,preview:draft=>React.createElement('span',null,'Utkast: '+draft.cards.join(','))};
+ const draw=()=>{controlledIndex=0;capturedActions=[];return themed('dark',React.createElement(DashboardEditor,props));};
+ const press=label=>capturedActions.find(action=>action.label===label).onPress();
+ try{
+  controlledStates=[];
+  assert.match(draw(),/Utkast: goal,time,savings/);
+  press('Visa Besparingar');
+  assert.match(draw(),/Utkast: goal,time</);
+  assert.deepEqual(saved.cards,['goal','time','savings']);
+  press('Avbryt');
+  assert.match(draw(),/Vill du kasta dina ändringar/);
+  press('Kasta ändringar');
+  assert.equal(closes,1);
+  assert.equal(writes,0);
+ }finally{controlledStates=null;capturedActions=null;}
+});
+
+test('layout editor keeps its draft on save failure and can retry',async()=>{
+ const {DashboardEditor}=load('src/components/DashboardEditor.tsx');
+ const value={version:1,cards:['time','savings']};
+ const writes=[];let closes=0;
+ const props={value,onSave:async draft=>{writes.push(draft.cards);return writes.length===2;},onClose:()=>closes++,preview:draft=>React.createElement('span',null,'Utkast: '+draft.cards.join(','))};
+ const draw=()=>{controlledIndex=0;capturedActions=[];return themed('light',React.createElement(DashboardEditor,props));};
+ const press=label=>capturedActions.find(action=>action.label===label).onPress();
+ try{
+  controlledStates=[];draw();press('Flytta Besparingar uppåt');
+  draw();press('Spara');await Promise.resolve();
+  const failed=draw();
+  assert.match(failed,/Layouten kunde inte sparas/);
+  assert.match(failed,/Utkast: savings,time/);
+  assert.equal(closes,0);
+  press('Spara');await Promise.resolve();
+  assert.deepEqual(writes.map(cards=>Array.from(cards)),[['savings','time'],['savings','time']]);
+  assert.equal(closes,1);
+ }finally{controlledStates=null;capturedActions=null;}
+});

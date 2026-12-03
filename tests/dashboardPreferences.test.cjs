@@ -70,5 +70,18 @@ test('account transition hides old layout and editor retains labelled accessible
  const editor=fs.readFileSync('src/components/DashboardEditor.tsx','utf8');
  assert.match(editor,/accessibilityRole="switch"/);
  assert.match(editor,/minHeight:48,minWidth:48/);
- assert.match(editor,/moveDashboardCard\(\{...value,cards:visibleCards\},id,direction\)/);
+});
+
+
+test('legacy layouts keep order and width choices round-trip without reviving hidden cards',async()=>{
+ const records=new Map([[key(null),JSON.stringify({version:1,cards:['milestone','time','savings']})]]);
+ const adapter={getItem:async k=>records.get(k)??null,setItem:async(k,v)=>records.set(k,v)};
+ const old=await createDashboardStore(adapter).load(null);
+ assert.deepEqual(plain(old.cards),['milestone','time','savings']);
+ const draft=normalize({...old,wide:['time','progress','time','bad']});
+ const reordered=move(draft,'time',-1);
+ const hidden=toggle(reordered,'time');
+ assert.deepEqual(plain(hidden),{version:1,cards:['milestone','savings'],wide:['time']});
+ await createDashboardStore(adapter).save(null,hidden);
+ assert.deepEqual(plain(await createDashboardStore(adapter).load(null)),plain(hidden));
 });

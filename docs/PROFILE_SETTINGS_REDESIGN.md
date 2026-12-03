@@ -71,7 +71,7 @@ Secondary screens: align settings, account, onboarding, history, benefits, SOS, 
 1. Audit actual current code and website reference; capture before screenshots and inventory functionality/customization.
 2. Shared native design system and representative visual proposals for owner approval before broad implementation.
 3. Home redesigned with permanent progress circle and mode-correct status/actions. The first implementation adds the native compact progress card and preserves the landscape header, registration, SOS and maintenance support. Android verification and before/after screenshots remain open.
-4. Home customization editor, migration, persistence and regression tests.
+4. Home customization editor, migration, persistence and regression tests. A full-screen draft editor shows the selected cards and sections in their saved order, allows accessible moves and width choices, and commits only after a successful save. Earlier preference records are read in place. Native Back, TalkBack and restart verification remain open.
 5. Plan redesigned. A zero target now opens the smoke-free plan, including after tapering. Earlier plan settings and details remain accessible. Android visual acceptance is pending.
 6. Register redesigned.
 7. Stats redesigned. At zero target the overview leads with confirmed smoke-free days and streaks, with a week view distinguishing confirmed days, missing check-ins, and cigarettes. The cigarette chart remains available in History. Device validation remains open.
