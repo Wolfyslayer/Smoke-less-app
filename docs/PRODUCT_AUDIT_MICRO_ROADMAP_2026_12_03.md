@@ -2,6 +2,8 @@
 
 Datum: 2026-12-03. Status: **planeringsunderlag, inga nya funktioner implementerade**. Ägarens beställning: inventera app och öppna PR:er, förbättra befintliga funktioner före onödig expansion, matcha den nya Smoke Less-webbplatsen, behåll progresscirkeln och den uppskattade profilen, gör anpassningen av Hem bättre och håll varje fas liten för att hushålla med AI-usage.
 
+**Ägarbeslut 2026-12-03 (senare än revisionen):** Ägaren arbetar redan med en redesign av appen. Fas 33.1–33.6 pausas som separat utvecklingsuppdrag och är inte i den aktiva körordningen. Designkontraktet och tidigare fynd sparas som referens, inte som en beställning att göra om designen igen. Inga parallella design-PR:er. Efter redesignen granskas aktuell kod och endast kvarvarande funktionella brister återaktiveras (fast progressring, kortordning, sparning/återhämtning m.m.). Övriga fasers visuella delar är också villkorade: återanvänd den nya designen och gör bara funktionella ändringar eller rätta verifierade fel. Faser som helt uppfylls av redesignen tas ur aktiv backlog med evidens; de markeras inte som klara utan verifiering. Säkerhet, integration, dataintegritet och releasegrindar kvarstår.
+
 ## 1. Källor, omfattning och begränsningar
 
 - [main 94a4760](https://github.com/Wolfyslayer/Smoke-less-app/tree/94a47600cfe3cb20380f91b3f18ceaea414e36cf) och [integrerad kandidat 87100e3](https://github.com/Wolfyslayer/Smoke-less-app/tree/87100e3e1cc02e01122cc94996290cf66e53fcf5): fullständiga rekursiva filträd (ej trunkerade), riktad läsning av centrala skärmar, routes, modell, dashboard, registrering, navigation, tema, notiser, releasekonfiguration och testkörningens skript.
@@ -77,7 +79,7 @@ Status: B = befintlig implementation sedd i filträd/kod; V = befintlig men acce
 
 **P3 / inte nu:** betald AI-coach, öppet community, serverlagring av layout, iOS/Google Play, betalvägg, fler hälsopåståenden, fler nikotinprodukter som egen spårningsmodell. Kräver separat produktbeslut, integritet/kostnadsbedömning; användaren ska inte behöva konto för kärnappen.
 
-## 5. Designkontrakt
+## 5. Designkontrakt (referens för pågående redesign, ingen separat implementation nu)
 
 - Webbens visuella riktning: djup petrolbakgrund, mintaccent, mjuka upphöjda ytor, tunna kontrasterande kanter, avsiktliga primära/sekundära knappar, stark rubrikhierarki och diskret nordisk naturdekor om den inte försämrar läsbarhet/prestanda. Använd befintliga themeTokens och designTokens som grund; inga hårdkodade färger i varje skärm. Light/Dark/System fullt fungerande, ingen tvingad mörk design. Native typografi som motsvarar webbens proportioner; inga nya fontberoenden utan nytta.
 - Hem: kompakt varumärkes-/dagsrubrik, fast progressring med dagens verkliga antal/mål och tillgänglig text, Registrera + SOS snabbt åtkomliga, därefter användarens valda kort i faktisk ordning, sedan relevanta stöd/avstämning. Progressring ska inte gå att dölja. Vid nollmål visa korrekt rökstoppsläge utan att antyda att noll registreringar = verifierat rökfri.
@@ -103,16 +105,18 @@ Fas 25–32 har redan egna fasta checklistor och PR:er. Rader A1–A6 nedan är 
 
 ### B – nya mikro-faser (P1 först)
 
+**Aktiv ordning:** A1 och relevanta säkerhets-/integrationspass först. Därefter 34.3 (förstudie för missad registrering), 34.4, 34.5 och 34.6 om motsvarande funktioner saknas i den omdesignade kodbasen. Fas 33 är pausad i sin helhet tills redesignen är klar och kontrollerad. 34.1 och rent visuella delar av 34.2, 35–39 genomförs inte parallellt med redesignen; behåll endast funktionella/testbara behov efter ny kontroll. Fas-ID:n bevaras för spårbarhet.
+
 En mikro-fas har normalt **2 huvudpunkter × 3 delpunkter = 6**, en PR, ett tydligt resultat, normalt ett sammanhängande kod+test-commit. 0/2 huvudpunkter och 0/6 delpunkter vid start. Tabellens respektive A/B-cell är en huvudpunkt med tre fasta delpunkter; kopiera in i fasens PR innan implementation, med individuella checkboxar. Gemensam slutgrind gäller varje fas utöver respektive 6 delpunkter (CI och verklig verifiering krävs för att räkna dem). Om något växer, avgränsa innan implementation eller föreslå ny mikro-fas, inte öka checklistan tyst. Prioritet P0 akut före övrigt; P1 före P2. Inga faser nedan är påbörjade.
 
 | Fas | Prioritet / mål | A: implementation (0/3) | B: verifiering (0/3) |
 |---|---|---|---|
-| 33.1 | P1 Webbmatchad designgrund | definiera webb/app-tokenmap; uppdatera en gemensam yta/knapp/rubrikfamilj; behåll profilens layout | light/dark/system; kontrast/48dp/stor text; visuellt före/efter och godkänd riktning |
-| 33.2 | P1 Hem: fast ring | separera ring från valbara kort; underhåll/avstämning separat; hantera mål 0/över mål/saknad data | ring kan ej döljas; båda planlägen + data ändras live; delningsbild/widget ej regressiva |
-| 33.3 | P1 Hem: visuell komposition | ny kompakt hero/rubrik; registrera och SOS tydliga direkt; stöd placeras utan dubblering | skärmbilder båda teman; liten skärm/stor text; befintliga navigationshandlers |
-| 33.4 | P1 Hem: layoutmodell | skilj fasta och valbara kort; migrera v1 och respektera ordning; rendera alla valda kort i stängd Hem | test gamla/ogiltiga/tomma val; separat gäst/konto; snabb registrering ändrar värden rätt |
-| 33.5 | P1 Hem: editor | en tydlig anpassningsvy; switchar/flytta upp-ned/förhandsvisning; återställ standard med säker avbryt | användbar ordning och kortval; TalkBack/stora texter; inga dubbla expanderade kort |
-| 33.6 | P1 Hem: spara/återhämtning | synlig sparstatus; explicit retry vid läs-/skrivfel; skydda snabba ändringar/UID-byte | omstart och kontobyte; felinjektion och retry; regression radering/lagringsnyckel |
+| 33.1 | PAUSAD – P1 vid kvarstående behov: Webbmatchad designgrund | definiera webb/app-tokenmap; uppdatera en gemensam yta/knapp/rubrikfamilj; behåll profilens layout | light/dark/system; kontrast/48dp/stor text; visuellt före/efter och godkänd riktning |
+| 33.2 | PAUSAD – P1 vid kvarstående behov: Hem: fast ring | separera ring från valbara kort; underhåll/avstämning separat; hantera mål 0/över mål/saknad data | ring kan ej döljas; båda planlägen + data ändras live; delningsbild/widget ej regressiva |
+| 33.3 | PAUSAD – P1 vid kvarstående behov: Hem: visuell komposition | ny kompakt hero/rubrik; registrera och SOS tydliga direkt; stöd placeras utan dubblering | skärmbilder båda teman; liten skärm/stor text; befintliga navigationshandlers |
+| 33.4 | PAUSAD – P1 vid kvarstående behov: Hem: layoutmodell | skilj fasta och valbara kort; migrera v1 och respektera ordning; rendera alla valda kort i stängd Hem | test gamla/ogiltiga/tomma val; separat gäst/konto; snabb registrering ändrar värden rätt |
+| 33.5 | PAUSAD – P1 vid kvarstående behov: Hem: editor | en tydlig anpassningsvy; switchar/flytta upp-ned/förhandsvisning; återställ standard med säker avbryt | användbar ordning och kortval; TalkBack/stora texter; inga dubbla expanderade kort |
+| 33.6 | PAUSAD – P1 vid kvarstående behov: Hem: spara/återhämtning | synlig sparstatus; explicit retry vid läs-/skrivfel; skydda snabba ändringar/UID-byte | omstart och kontobyte; felinjektion och retry; regression radering/lagringsnyckel |
 | 34.1 | P1 Gemensam navigation/header | samordna rubriker och bottom nav; korrekt markerad destination/sekundärvyer; behåll back och modalprioritet | Android gest/knapp; liten/stor text/safe area; profilregression |
 | 34.2 | P1 Registrering – vardagsdesign | tydlig dagens översikt; snabb registrering med valfria frågor; lättbegriplig ångra/feedback | dubbeltryck/avbryt; offline och omstart; statistik/avstämning uppdateras |
 | 34.3 | P1 Missad registrering – förstudie | kartlägg datum/UID/schema; granska sync/delete/konflikt; bestäm säkert datakontrakt | syntetiska datumfall; dokumenterad tvåenhetssemantik; besluta om separat säkerhets-PR behövs |
@@ -173,4 +177,4 @@ Efter lansering: befintlig fas 26 (feedback och förbättringar) först när anv
 
 ## 8. Startinstruktion
 
-Börja i A1, inte en ny massredesign på main. När kodbasen är säkrad: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6 i ordning. Visa konkreta före/efter från Hem och få ägarens feedback innan fler vyer. Fokusera därefter Registrering/Historik, Plan, SOS, Statistik och Onboarding; behandla övriga utifrån prioritet. Slutför befintliga PR-grindar enligt A/C och behåll det som redan fungerar. Denna revision avser enbart dokumentation; ändrar inte status på gamla PR:er eller releasebehörighet.
+Börja med A1 på en säker gemensam kodbas, utan att störa ägarens pågående redesign. Kontrollera aktuella heads och eventuellt parallellt designarbete innan integration; skriv inte över det. Slutför relevanta P0-pass inom befintliga PR:er. När redesignens kod är tillgänglig, gör en riktad kontroll av tidigare fynd och funktioner. Starta inte fas 33 eller andra rena designuppgifter. Nästa prioriterade nya funktionsfas är 34.3 (förstudie för efterhandsregistrering) om behovet kvarstår, därefter 34.4–34.6. Prioritera därefter kvarvarande funktionella förbättringar i Plan, avstämning, SOS, Statistik, konto och data. Slutför befintliga PR-grindar enligt A/C och behåll det som redan fungerar. Denna revision avser enbart dokumentation; ändrar inte status på gamla PR:er eller releasebehörighet.
