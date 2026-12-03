@@ -315,3 +315,28 @@ test('Register V2 shows check-in ahead of cigarette registration on the smoke-fr
  assert.doesNotMatch(reduce,/Jag har inte rökt idag/);
  assert.match(reduce,/Dagens övre gräns/);
 });
+
+test('History groups cigarette entries by date and keeps confirmed smoke-free days and deletion available',()=>{
+ const {HistoryScreen}=load('src/screens/HistoryScreen.tsx');
+ const sorted=[{id:'later',at:new Date(2026,10,14,12,10).toISOString()},{id:'earlier',at:new Date(2026,10,14,9,15).toISOString()}];
+ const data={profile:null,entries:sorted,cravings:[],checkins:[{date:'2026-11-15',complete:true,smokeFree:true},{date:'2026-11-14',complete:true,smokeFree:true}]};
+ const removed=[];
+ try{
+  controlledStates=[];
+  const draw=()=>{
+   controlledIndex=0;
+   capturedActions=[];
+   return themed('dark',React.createElement(HistoryScreen,{data,sorted,clock:new Date(2026,10,15,12).getTime(),onRemove:id=>removed.push(id)}));
+  };
+  const days=draw();
+  assert.match(days,/Rökfria avstämningar/);
+  assert.match(days,/15 november 2026/);
+  assert.doesNotMatch(days,/14 november 2026/);
+  capturedActions.find(action=>action.label==='Cigaretter').onPress();
+  const html=draw();
+  assert.match(html,/Cigarettregistreringar/);
+  assert.equal((html.match(/role="header">14 november 2026/g)||[]).length,1);
+  capturedActions.find(action=>action.label?.includes('09:15')).onPress();
+  assert.deepEqual(removed,['earlier']);
+ }finally{capturedActions=null;controlledStates=null;}
+});
