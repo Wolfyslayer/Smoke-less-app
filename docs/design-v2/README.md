@@ -10,12 +10,13 @@ oförändrad referens för gruppering, navigering och kontoidentitet.
 
 ## Hem
 
-Framstegscirkeln är centrerad med dagens värden direkt intill. Välkomsten
-är ett kort landskapsband. Registrera, SOS och dagens tillämpliga avstämning
-ligger före de valfria översiktskorten. Vid nedtrappning visar cirkeln kvar
-till dagens mål. I Sluta helt visar den faktiskt antal och har en separat
-status för dagens bekräftelse. På bredare skärmar får cirkel och status
-ligga sida vid sida. Vid stor text får de flyta ned i en kolumn.
+Framstegscirkeln ligger i samma rad som dagens värden eller avstämningsstatus
+så att kortet blir lägre. I nedtrappning visar cirkeln hur många som är kvar.
+Bredvid den visas registrerade cigaretter och dagens mål. I Sluta helt
+visar cirkeln faktiskt antal, medan avstämningsstatus och knappen ligger
+bredvid den. Vid stor text eller på smala skärmar får innehållet
+brytas till två rader. Registrera, SOS och tillämplig avstämning ligger
+före de valfria översiktskorten.
 
 <img src="home-reduce.png" alt="Hem i nedtrappningsläge med progresscirkel och två översiktskort" width="376">
 <img src="home-quit-light.png" alt="Ljust Hem i Sluta helt med noll registrerade och knapp för rökfri avstämning" width="376">
