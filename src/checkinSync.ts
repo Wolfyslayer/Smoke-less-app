@@ -13,7 +13,6 @@ export function reconcileCheckins(local:Data,remote:Data,versions:Map<string,num
  if(localDays.size!==local.checkins.length||remoteDays.size!==remote.checkins.length){
   return {comparable:local.checkins,writes,baseline:observed};
  }
- const quit=local.profile?.mode==='quit'||remote.profile?.mode==='quit';
  const smokedDays=new Set([...local.entries,...remote.entries].filter(entry=>Date.parse(entry.at)<=now).map(entry=>dayKey(new Date(entry.at))));
  const comparable=new Map(localDays);
  for(const [date,server] of remoteDays){
@@ -22,7 +21,7 @@ export function reconcileCheckins(local:Data,remote:Data,versions:Map<string,num
   const previous=observed.get(date);
   const current=localDays.get(date);
   const serverVersion={checkin:server,revision};
-  const smokeFreeInvalid=smokedDays.has(date)&&quit&&(server.smokeFree||current?.smokeFree);
+  const smokeFreeInvalid=smokedDays.has(date)&&(server.smokeFree||current?.smokeFree);
   if(smokeFreeInvalid){
    const checkin={date,complete:false,smokeFree:false};
    if(!sameCheckin(checkin,server))writes.push({checkin,expected:serverVersion});
@@ -41,7 +40,7 @@ export function reconcileCheckins(local:Data,remote:Data,versions:Map<string,num
   }
  }
  for(const [date,checkin] of localDays){
-  if(!remoteDays.has(date)&&checkin.smokeFree&&smokedDays.has(date)&&quit){
+  if(!remoteDays.has(date)&&checkin.smokeFree&&smokedDays.has(date)){
    comparable.set(date,{date,complete:false,smokeFree:false});
   }
  }

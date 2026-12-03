@@ -72,10 +72,17 @@ test('offline undo writes only against the observed revision and another device 
 
 test('a cigarette from another device invalidates smoke-free status even before that device saw the check-in',()=>{
  const entry={id:'remote',at:new Date().toISOString()};
- const result=reconcileCheckins(data([],[entry]),data([confirmed]),versions,new Map(),Date.now());
- assert.deepEqual(normalize(result.writes),[{checkin:undone,expected:{checkin:confirmed,revision:3}}]);
- const reverse=reconcileCheckins(data([confirmed]),data([],[entry]),new Map(),new Map(),Date.now());
- assert.deepEqual(normalize(reverse.comparable),[undone]);
+ for(const profile of [{mode:'quit'},{mode:'reduce',dailyTargetOverride:0}]){
+  const local={...data([confirmed]),profile};
+  const recorded=addCigaretteEntry(local,null,null);
+  assert.deepEqual(normalize(recorded.checkins),[undone]);
+  assert.deepEqual(normalize(removeCigaretteEntry(recorded,recorded.entries[0].id).checkins),[undone]);
+  const remote={...data([],[entry]),profile};
+  const result=reconcileCheckins(remote,local,versions,new Map(),Date.now());
+  assert.deepEqual(normalize(result.writes),[{checkin:undone,expected:{checkin:confirmed,revision:3}}]);
+  const reverse=reconcileCheckins(local,remote,new Map(),new Map(),Date.now());
+  assert.deepEqual(normalize(reverse.comparable),[undone]);
+ }
 });
 
 test('check-in sync baselines are purged only with their owning account',()=>{
