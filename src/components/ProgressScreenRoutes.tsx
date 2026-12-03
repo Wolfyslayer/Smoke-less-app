@@ -20,7 +20,7 @@ export function ProgressScreenRoutes({model}:{model:SessionModel}){
  const {data,setData,tab,clock,sosProps,startSos,openRegister,p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly,remove,go,changeProfile,period,setPeriod}=model;
  if(!p)return null;
  const checkin=()=>setData(v=>confirmDailyCheckin(v,today,countOn(v.entries.filter(e=>Date.parse(e.at)<=Date.now()),today)));
- const smokeFreeCheckin=goal===0?<SmokeFreeCheckin count={todayCount} confirmed={data.checkins.some(c=>c.date===today&&c.complete&&c.smokeFree)} onChange={confirmed=>setData(v=>setSmokeFreeToday(v,today,confirmed))}/>:undefined;
+ const smokeFreeCheckin=goal===0?<SmokeFreeCheckin inline={tab==='home'} count={todayCount} confirmed={data.checkins.some(c=>c.date===today&&c.complete&&c.smokeFree)} onChange={confirmed=>setData(v=>setSmokeFreeToday(v,today,confirmed))}/>:undefined;
  const journeyPanel=<PersonalJourney journey={model.journey} todayCount={todayCount} checked={data.checkins.some(c=>c.date===today&&c.complete)} compact={tab==='sos'} onPlan={()=>go('plan')} onSOS={()=>{startSos();go('sos');}} onCheckin={checkin}/>;
  return <>
  {(['register','sos','plan','stats'] as const).map(id=>tab===id?<GettingStartedTip key={`${model.accountUser?.uid??'guest'}:${id}`} uid={model.accountUser?.uid??null} id={id}/>:null)}

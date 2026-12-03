@@ -70,5 +70,5 @@ test('account transition hides old layout and editor retains labelled accessible
  const editor=fs.readFileSync('src/components/DashboardEditor.tsx','utf8');
  assert.match(editor,/accessibilityRole="switch"/);
  assert.match(editor,/minHeight:48,minWidth:48/);
- assert.match(editor,/moveDashboardCard\(value,id,direction\)/);
+ assert.match(editor,/moveDashboardCard\(\{...value,cards:visibleCards\},id,direction\)/);
 });

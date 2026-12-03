@@ -216,3 +216,17 @@ test('plan radio choices expose the current mode and only request a change when 
   assert.deepEqual(modes,['quit']);
  }finally{capturedActions=null;}
 });
+
+test('Home V2 stacks real text and check-in on narrow screens or with large text',()=>{
+ const {HomeProgressCard}=load('src/components/HomeProgressCard.tsx');
+ for(const [name,w,scale,stacked] of [['light',360,1,false],['dark',320,1,true],['dark',420,2,true]]){
+  width=w;fontScale=scale;
+  const quit=themed(name,React.createElement(HomeProgressCard,{goal:0,count:0,checkin:React.createElement('button',null,'Jag har inte rökt idag')}));
+  assert.match(quit,/0 registrerade cigaretter idag/);
+  assert.match(quit,/Jag har inte rökt idag/);
+  assert.equal(quit.includes('flex-direction:column'),stacked);
+  const reduce=themed(name,React.createElement(HomeProgressCard,{goal:8,count:2}));
+  assert.match(reduce,/6 kvar av dagsmålet 8/);
+  assert.match(reduce,/Registrerade/);
+ }
+});

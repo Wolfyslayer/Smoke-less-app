@@ -65,12 +65,12 @@ Secondary screens: align settings, account, onboarding, history, benefits, SOS, 
 
 ### Visual proposal
 
-[Review the seven V2 screen mockups and the layout migration proposal](design-v2/README.md). Code and website inventory is complete. Native before screenshots and owner visual approval remain pending.
+[Review the seven V2 screen mockups and the layout migration proposal](design-v2/README.md). Code and website inventory is complete. The owner approved starting implementation with the compact Home direction. Native before/after screenshots and final visual acceptance remain pending.
 
 ### V2 acceptance (0/9, separate from prior phase)
 1. Audit actual current code and website reference; capture before screenshots and inventory functionality/customization.
 2. Shared native design system and representative visual proposals for owner approval before broad implementation.
-3. Home redesigned with permanent progress circle and mode-correct status/actions.
+3. Home redesigned with permanent progress circle and mode-correct status/actions. The first implementation adds the native compact progress card and preserves the landscape header, registration, SOS and maintenance support. Android verification and before/after screenshots remain open.
 4. Home customization editor, migration, persistence and regression tests.
 5. Plan redesigned.
 6. Register redesigned.

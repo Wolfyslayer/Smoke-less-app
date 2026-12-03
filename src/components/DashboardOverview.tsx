@@ -6,8 +6,8 @@ import {useDashboardPreferences} from '../hooks/useDashboardPreferences';
 import {DashboardEditor,dashboardCardLabels} from './DashboardEditor';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 
-type Props={alwaysShowGoal?:boolean;actions?:React.ReactNode;uid:string|null;data:Data;clock:number;duration:string;weekly:number[];goalCard:React.ReactNode};
-export function DashboardOverview({alwaysShowGoal,actions,uid,data,clock,duration,weekly,goalCard}:Props){
+type Props={actions?:React.ReactNode;uid:string|null;data:Data;clock:number;duration:string;weekly:number[];goalCard:React.ReactNode};
+export function DashboardOverview({actions,uid,data,clock,duration,weekly,goalCard}:Props){
  const s=useThemeStyles(createS);
  const C=useThemeColors(),{fontScale}=useWindowDimensions();
 
@@ -20,10 +20,10 @@ export function DashboardOverview({alwaysShowGoal,actions,uid,data,clock,duratio
  const saved=useMemo(()=>savings(data),[data,today]);
  const milestone=useMemo(()=>data.profile?nextReductionMilestone(data.profile,new Date(clock)):null,[data.profile,today]);
  return <View style={s.container}>
-  {alwaysShowGoal||preferences.value.cards.includes('goal')?goalCard:null}
+  {goalCard}
+  {actions}
   <View style={s.summaryHeader}><Text accessibilityRole="header" style={s.title}>Din överblick</Text><Pressable accessibilityRole="button" accessibilityLabel={expanded?'Dölj min översikt':'Min översikt och anpassning'} accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={s.toggle}><Text style={s.link}>{expanded?'Stäng':'Anpassa'}</Text></Pressable></View>
   {!expanded?<View style={s.summaryGrid}>{preferences.value.cards.filter(id=>['time','savings','cravings'].includes(id)).map(id=><View key={id} style={[s.summaryItem,{minWidth:fontScale>1.3?150:88}]}>{id==='time'?<Clock size={20} color={C.accent}/>:id==='savings'?<Coins size={20} color={C.accent}/>:<Wind size={20} color={C.accent}/>}<Text style={s.summaryValue}>{id==='time'?(duration||'–'):id==='savings'?new Intl.NumberFormat('sv-SE',{maximumFractionDigits:0}).format(saved)+' kr':String(cravingCount)}</Text><Text style={s.muted}>{id==='time'?'Sedan senaste registrering':id==='savings'?'Uppskattat sparat':'Röksug registrerade idag'}</Text></View>)}</View>:null}
-  {actions}
   {expanded?<View style={s.container}>
   <DashboardEditor value={preferences.value} ready={preferences.ready} error={preferences.error} onChange={preferences.update}/>
   {preferences.value.cards.length===0?<Text style={s.muted}>Dina översiktskort är dolda. Välj Anpassa startsidan för att visa dem igen.</Text>:null}
