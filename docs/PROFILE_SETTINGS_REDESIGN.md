@@ -61,6 +61,10 @@ Register: quit mode primary smoke-free action, secondary cigarette registration;
 Stats: compact summary cards with readable labels, meaningful chart scaling/zero state, distinguish no entries from confirmed smoke-free days, preserve all filters, health/economy/history and calculations. Avoid excessive uppercase tracking, empty chart area and clipped labels. Profile: visually accepted, retain layout; only shared token/accessibility fixes if necessary.
 Secondary screens: align settings, account, onboarding, history, benefits, SOS, dialogs, loading/error/empty states with website-derived native design, preserve all functionality, privacy and existing accepted subroutes.
 
+### Visual proposal
+
+[Review the seven V2 screen mockups and the layout migration proposal](design-v2/README.md). Code and website inventory is complete. Native before screenshots and owner visual approval remain pending.
+
 ### V2 acceptance (0/9, separate from prior phase)
 1. Audit actual current code and website reference; capture before screenshots and inventory functionality/customization.
 2. Shared native design system and representative visual proposals for owner approval before broad implementation.
