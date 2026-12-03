@@ -9,6 +9,10 @@ export function AppCard({children,style,tone='surface'}:CardProps){
 
  return <View style={[styles.card,tone==='elevated'&&styles.elevated,style]}>{children}</View>;
 }
+export function DialogSurface({children,style}:Pick<CardProps,'children'|'style'>){
+ const styles=useThemeStyles(createStyles);
+ return <View accessibilityViewIsModal style={[styles.dialog,style]}>{children}</View>;
+}
 type ButtonProps={title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean;secondaryTone?:'soft'|'elevated';compact?:boolean};
 export function AppButton({title,onPress,secondary=false,disabled=false,secondaryTone='elevated',compact=false}:ButtonProps){
  const styles=useThemeStyles(createStyles);
@@ -20,6 +24,7 @@ export function AppButton({title,onPress,secondary=false,disabled=false,secondar
 const createStyles=(C:ThemeColors)=>StyleSheet.create({
  card:{backgroundColor:C.surface,borderRadius:designTokens.radius.card,padding:designTokens.spacing.lg,gap:designTokens.spacing.lg},
  elevated:{backgroundColor:C.elevated},
+ dialog:{width:'100%',maxWidth:560,alignSelf:'center',backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:designTokens.radius.dialog,padding:designTokens.spacing.lg,gap:designTokens.spacing.md},
  button:{backgroundColor:C.lime,paddingHorizontal:20,paddingVertical:13,borderRadius:designTokens.radius.control,alignItems:'center',justifyContent:'center',minHeight:48},
  pressed:{opacity:.8},
  disabled:{opacity:.5},

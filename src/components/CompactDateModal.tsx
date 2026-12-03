@@ -3,6 +3,7 @@ import React,{useEffect,useState} from 'react';
 import {Modal,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useThemeStyles,type ThemeColors} from '../theme';
+import {DialogSurface} from './ui';
 import {dayKey,parseFutureQuitDate} from '../domain';
 
 type Props={visible:boolean;value:Date|null;onCancel:()=>void;onConfirm:(date:Date)=>void;title?:string};
@@ -27,8 +28,8 @@ export function CompactDateModal({visible,value,onCancel,onConfirm,title='Välj 
  const size=Math.min(Math.max(width-Math.max(insets.left,16)-Math.max(insets.right,16),0),400);
  const listDates=(size-34)/7<48||fontScale>1.3;
  // The entire calendar cell is tappable; never overlap adjacent dates on narrow screens.
- return <Modal visible={visible} transparent animationType={reducedMotion?'none':'fade'} onRequestClose={onCancel} accessibilityViewIsModal>
-  <View style={s.backdrop}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scrollContent,{paddingTop:Math.max(insets.top,16),paddingBottom:Math.max(insets.bottom,16),paddingLeft:Math.max(insets.left,16),paddingRight:Math.max(insets.right,16)}]}><View style={[s.panel,{width:size}]}>
+ return <Modal visible={visible} transparent animationType={reducedMotion?'none':'fade'} onRequestClose={onCancel}>
+  <View style={s.backdrop}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scrollContent,{paddingTop:Math.max(insets.top,16),paddingBottom:Math.max(insets.bottom,16),paddingLeft:Math.max(insets.left,16),paddingRight:Math.max(insets.right,16)}]}><DialogSurface style={{width:size}}>
    <Text accessibilityRole="header" style={s.title}>{title}</Text>
    <View style={s.nav}>
     <Pressable accessibilityRole="button" accessibilityLabel="Föregående månad" style={s.navButton} onPress={()=>move(-1)}><Text style={s.arrow}>‹</Text></Pressable>
@@ -45,13 +46,12 @@ export function CompactDateModal({visible,value,onCancel,onConfirm,title='Välj 
     <Pressable accessibilityRole="button" onPress={onCancel} style={s.secondary}><Text style={s.secondaryText}>Avbryt</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityState={{disabled:!chosenValid}} disabled={!chosenValid} onPress={()=>{if(chosen&&parseFutureQuitDate(dayKey(chosen),new Date()))onConfirm(chosen);}} style={[s.primary,!chosenValid&&{opacity:.45}]}><Text style={s.primaryText}>Välj datum</Text></Pressable>
    </View>
-  </View></ScrollView></View>
+  </DialogSurface></ScrollView></View>
  </Modal>;
 }
 const createS=(C:ThemeColors)=>StyleSheet.create({
  backdrop:{flex:1,backgroundColor:'rgba(0,0,0,0.72)'},
  scrollContent:{flexGrow:1,alignItems:'center',justifyContent:'center',paddingHorizontal:16},
- panel:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:22,padding:16,gap:12},
  title:{fontSize:19,fontWeight:'900',color:C.white,textAlign:'center'},
  nav:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  navButton:{width:48,height:48,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:C.elevated},
