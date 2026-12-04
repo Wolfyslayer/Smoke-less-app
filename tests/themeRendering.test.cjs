@@ -340,3 +340,11 @@ test('History groups cigarette entries by date and keeps confirmed smoke-free da
   assert.deepEqual(removed,['earlier']);
  }finally{capturedActions=null;controlledStates=null;}
 });
+
+test('large text shortens the visible registration tab while retaining its accessibility label',()=>{
+ try{
+  width=393;fontScale=1.8;
+  const html=themed('dark',React.createElement(BottomNavigation,{tab:'home',onNavigate:()=>{}}));
+  assert.match(html,/aria-label="Registrera"[^>]*>.*>Logga<\/span>/);
+ }finally{width=360;fontScale=1;}
+});

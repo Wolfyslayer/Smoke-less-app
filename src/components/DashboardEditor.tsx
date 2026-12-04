@@ -3,7 +3,7 @@ import {Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {DASHBOARD_CARDS,RESIZABLE_DASHBOARD_CARDS,defaultDashboardPreferences,moveDashboardCard,normalizeDashboardPreferences,toggleDashboardCard,type DashboardCard,type DashboardPreferences} from '../dashboardPreferences';
 import {useThemeStyles,type ThemeColors} from '../theme';
-import {AppButton,AppCard} from './ui';
+import {AppButton,AppCard,DialogSurface} from './ui';
 
 export const dashboardCardLabels:Record<DashboardCard,string>={goal:'Dagens framsteg',time:'Tid sedan senaste cigaretten',savings:'Besparingar',progress:'Veckans framsteg',cravings:'Röksug',milestone:'Nästa delmål'};
 
@@ -51,7 +51,7 @@ export function DashboardEditor({value,onSave,onClose,preview}:Props){
 
  return <Modal visible animationType="none" onRequestClose={close}>
   <View accessibilityViewIsModal style={[styles.screen,{paddingTop:insets.top,paddingBottom:insets.bottom,paddingLeft:insets.left,paddingRight:insets.right}]}>
-   <ScrollView contentContainerStyle={styles.content}>
+   <ScrollView accessibilityElementsHidden={!!question} importantForAccessibility={question?"no-hide-descendants":"auto"} contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={styles.title}>Anpassa startsidan</Text>
     <AppCard style={styles.card}>
      <Text accessibilityRole="header" style={styles.heading}>Förhandsvisning</Text>
@@ -87,17 +87,17 @@ export function DashboardEditor({value,onSave,onClose,preview}:Props){
     })}
     <Text style={styles.text}>Layouten sparas på den här enheten för ditt konto eller gästläge.</Text>
     {error&&<Text accessibilityRole="alert" style={styles.text}>Layouten kunde inte sparas. Försök igen.</Text>}
-    {question&&<AppCard style={styles.card}>
-     <Text accessibilityRole="alert" style={styles.heading}>{question==='reset'?'Återställ standardlayouten?':'Vill du kasta dina ändringar?'}</Text>
-     <AppButton title={question==='reset'?'Återställ i utkastet':'Kasta ändringar'} onPress={()=>{if(question==='discard'){onClose();return;}setDraft(defaultDashboardPreferences());setQuestion(null);}}/>
-     <AppButton title="Fortsätt redigera" secondary onPress={()=>setQuestion(null)}/>
-    </AppCard>}
     <View style={styles.row}>
      <AppButton title="Avbryt" secondary disabled={saving||!!question} onPress={close}/>
      <AppButton title={saving?'Sparar…':'Spara'} disabled={saving||!dirty||!!question} onPress={()=>void save()}/>
     </View>
     <AppButton title="Återställ standardlayout" secondary disabled={saving||!!question} onPress={()=>setQuestion('reset')}/>
    </ScrollView>
+    {question&&<View style={[styles.confirmOverlay,{top:insets.top,bottom:insets.bottom,left:insets.left,right:insets.right}]}><ScrollView contentContainerStyle={styles.confirmContent}><DialogSurface>
+     <Text accessibilityRole="alert" style={styles.heading}>{question==='reset'?'Återställ standardlayouten?':'Vill du kasta dina ändringar?'}</Text>
+     <AppButton title={question==='reset'?'Återställ i utkastet':'Kasta ändringar'} onPress={()=>{if(question==='discard'){onClose();return;}setDraft(defaultDashboardPreferences());setQuestion(null);}}/>
+     <AppButton title="Fortsätt redigera" secondary onPress={()=>setQuestion(null)}/>
+    </DialogSurface></ScrollView></View>}
   </View>
  </Modal>;
 }
@@ -105,6 +105,8 @@ export function DashboardEditor({value,onSave,onClose,preview}:Props){
 const createStyles=(colors:ThemeColors)=>StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.background},
  content:{padding:16,gap:12},
+ confirmOverlay:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'rgba(0,0,0,.72)'},
+ confirmContent:{flexGrow:1,justifyContent:'center',padding:24},
  title:{fontSize:23,fontWeight:'700',color:colors.text},
  heading:{fontSize:16,fontWeight:'700',color:colors.text,flexShrink:1},
  text:{fontSize:14,color:colors.textMuted,flexShrink:1},

@@ -67,6 +67,8 @@ Secondary screens: align settings, account, onboarding, history, benefits, SOS, 
 
 [Review the seven V2 screen mockups and the layout migration proposal](design-v2/README.md). Code and website inventory is complete. The owner approved starting implementation with the compact Home direction. Native before/after screenshots and final visual acceptance remain pending.
 
+Android 17 emulator evidence for app commit `37c4433` covers the upgrade, guest flow, restart, the five tabs and the editor in the [test report and before/after images](acceptance/android-v2-37c4433/README.md). Two findings were addressed in code: the editor confirmation now opens above the scroll view, and the Register tab uses a shorter visible label where space is limited while retaining its full accessibility label. Both fixes need a new emulator check. See the report for the remaining device scenarios.
+
 ### V2 acceptance (0/9, separate from prior phase)
 1. Audit actual current code and website reference; capture before screenshots and inventory functionality/customization.
 2. Shared native design system and representative visual proposals for owner approval before broad implementation.
