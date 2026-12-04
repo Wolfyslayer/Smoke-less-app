@@ -1,11 +1,12 @@
 import React,{useState} from 'react';
 import {Modal,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
+import {CalendarDays, Flag, Sprout} from 'lucide-react-native';
 import {CompactDateModal} from '../components/CompactDateModal';
 import {target,quitDate,nextReductionMilestone,restartReductionPlan,resumeGradualReduction,rescheduleQuitPlan,parseFutureQuitDate,weeklyPlanProgress,type Profile,type Speed} from '../domain';
 
 type WeekDay={key:string;confirmed:boolean;within:boolean};
-type Props={profile:Profile;goal:number;todayReduction:number;confirmedDays:number;withinDays:number;planWeek:WeekDay[];clock:number;onChangeProfile:(patch:Partial<Profile>)=>void;onOpenPlanSettings?:()=>void};
+type Props={profile:Profile;goal:number;todayReduction:number;confirmedDays:number;withinDays:number;planWeek:WeekDay[];clock:number;onChangeProfile:(patch:Partial<Profile>)=>void;onOpenPlanSettings?:()=>void;onOpenRegister?:()=>void};
 const date=(d:Date)=>d.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'});
 function Card({children,style}:{children:React.ReactNode;style?:any}){
  const styles=useThemeStyles(createStyles);
@@ -16,7 +17,7 @@ return <Text style={styles.label}>{children}</Text>}
 function Heading({children}:{children:React.ReactNode}){
  const styles=useThemeStyles(createStyles);
 return <Text accessibilityRole="header" style={styles.heading}>{children}</Text>}
-export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDays,planWeek,clock,onChangeProfile,onOpenPlanSettings}:Props){
+export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDays,planWeek,clock,onChangeProfile,onOpenPlanSettings,onOpenRegister}:Props){
  const C=useThemeColors(); const styles=useThemeStyles(createStyles);
 
  const {height:windowHeight}=useWindowDimensions();
@@ -54,6 +55,8 @@ export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDa
  const speedPreviewGoal=speedPreview?target(speedPreview,previewNextWeek):null;
  const applySpeed=()=>{if(!speedPreview||pendingSpeed===p.speed){setPendingSpeed(null);return;}onChangeProfile({speed:pendingSpeed!,dailyTargetOverride:null,startAt:speedPreview.startAt,planStartTarget:speedPreview.planStartTarget,originalStartAt:speedPreview.originalStartAt});setPendingSpeed(null);setShowPaceDetails(false);};
 
+ const smokeFree=goal===0;
+ const [showPlanDetails,setShowPlanDetails]=useState(false);
  const scheduled=!!p.plannedQuitAt && p.mode==='reduce';
  const end=quitDate(p);
  const daysUntilStop=Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(new Date(clock).getFullYear(),new Date(clock).getMonth(),new Date(clock).getDate()))/86400000);
@@ -95,9 +98,19 @@ export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDa
        ?'Du har nått målet noll cigaretter'
        :'Inget kommande minskningssteg i grundplanen';
  return <View style={styles.screen}>
+  {smokeFree?<Card style={{padding:19}}>
+   <View style={styles.planHero}>
+    <View style={styles.goalBadge}><Sprout size={24} color={C.accent}/></View>
+    <View style={{flex:1,minWidth:135,gap:5}}><Heading>Din rökfria plan</Heading><Text style={styles.muted}>{p.mode==='reduce'?'Dagsmålet är noll. Din nedtrappning är klar.':'Ditt mål är att fortsätta rökfri.'}</Text></View>
+   </View>
+   <Text style={styles.muted}>Stäm av dagen för att följa dina rökfria framsteg. En svår dag tar inte bort tidigare framsteg.</Text>
+   {onOpenRegister?<Pressable accessibilityRole="button" onPress={onOpenRegister} style={styles.actionButton}><Text style={styles.link}>Till dagens avstämning →</Text></Pressable>:null}
+  </Card>:null}
   {onOpenPlanSettings?<Pressable accessibilityRole="button" accessibilityLabel="Anpassa min plan" accessibilityHint="Ändra metod och förhandsgranska ett nytt dagsmål" onPress={onOpenPlanSettings} style={styles.actionButton}><Text style={styles.link}>Anpassa metod och dagsmål →</Text></Pressable>:null}
+  {smokeFree?<Pressable accessibilityRole="button" accessibilityState={{expanded:showPlanDetails}} onPress={()=>setShowPlanDetails(v=>!v)} style={styles.actionButton}><Text style={styles.link}>{showPlanDetails?'Dölj planens detaljer':'Visa planens detaljer'}</Text></Pressable>:null}
+  {!smokeFree||showPlanDetails?<>
   <Card style={{gap:14,padding:19,borderColor:C.border}}>
-   <View style={styles.planHero}><View style={{flex:1,gap:8}}><Label>DAGENS MÅL</Label><Text style={styles.heroNumber}>{goal}</Text><Text style={styles.muted}>cigaretter som övre gräns</Text></View><View style={styles.goalBadge}><Text style={{fontSize:36,color:C.accent}}>↘</Text><Text style={{fontSize:12,color:C.accent,fontWeight:'700'}}>DIN TAKT</Text></View></View>
+   <View style={styles.planHero}><View style={{flex:1,gap:8}}><Label>Din plan</Label><Text style={styles.heroNumber}>{goal}</Text><Text style={styles.muted}>Dagens övre gräns</Text></View><View style={styles.goalBadge}><Flag size={24} color={C.accent}/></View></View>
    <Text style={styles.muted}>Startnivå: {p.baseline} per dag</Text><View style={styles.divider}/>
    <Text style={styles.cardTitle}>{p.mode==='quit'?'Ditt rökstopp':scheduled?'Ditt valda stoppdatum':customGoal?'Rökstopp enligt grundplanen':'Beräknat rökstopp'}</Text><Text style={styles.statValue}>{date(quitDate(p))}</Text>
    {p.mode==='reduce'?<Pressable accessibilityRole="button" accessibilityLabel={scheduled?'Ändra planerat stoppdatum':'Välj eget stoppdatum'} accessibilityHint="Öppnar fältet för att välja ett nytt stoppdatum" style={styles.actionButton} onPress={()=>{const initial=scheduled&&p.plannedQuitAt?new Date(p.plannedQuitAt):new Date(clock);const valid=initial.getTime()>new Date(clock).getTime();const chosen=valid?initial:null;setSelectedDate(chosen);const month=chosen??new Date(clock);setCalendarYear(month.getFullYear());setCalendarMonth(month.getMonth());setDateError('');setEditingDate(true);}}><Text style={styles.label}>{scheduled?'ÄNDRA STOPPDATUM':'VÄLJ EGET STOPPDATUM'}</Text></Pressable>:null}
@@ -114,6 +127,10 @@ export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDa
    {customGoal?<Text style={styles.muted}>{scheduled?daysUntilStop<=0?'Ditt tidigare egna dagsmål gäller inte efter stoppdatumet. Dagens mål är noll.':'Ditt valda stoppdatum ligger kvar och nedtrappningen anpassas till den nya nivån.':'Ditt beräknade stoppdatum anpassas när du ändrar dagsmålet.'}</Text>:null}
   </Card>
   <Card style={{gap:10}}><Label>NÄSTA DELMÅL</Label><Text style={styles.cardTitle}>{nextMilestoneTitle}</Text>{milestoneCountdown?<Text style={styles.muted}>{milestoneCountdown}</Text>:null}<Text style={styles.muted}>Om sju dagar är ditt planerade dagsmål {nextGoal} cigaretter per dag. {weeklySummary}</Text></Card>
+  <View style={styles.sectionRow}><Heading>Kommande mål</Heading><CalendarDays size={20} color={C.accent}/></View><Text style={styles.muted}>De tre närmaste dagarna visas först. Visa alla 14 dagar om du vill planera längre fram.</Text>
+  {customGoal?<Text style={styles.muted}>{scheduled&&daysUntilStop<=0?'Ditt tidigare egna dagsmål har ersatts av målet noll på stoppdatumet. Du kan ändra stoppdatumet ovan om du behöver en ny plan.':scheduled?'Du använder ett eget dagsmål fram till stoppdatumet. På stoppdatumet blir målet noll.':'Du använder ett eget dagsmål. Det gäller tills du återställer det i Inställningar.'}</Text>:null}
+  <Card><View style={styles.milestoneList}>{milestones.map(({date:d,goal:dayGoal},i)=><View key={i} accessible accessibilityRole="text" accessibilityLabel={date(d)+', högsta dagsmål '+dayGoal+' cigaretter'} style={[styles.milestoneRow,i===0&&styles.milestoneToday]}><Text style={[styles.muted,styles.flexText]}>{i===0?'Idag · ':''}{date(d)}</Text><Text style={styles.cardTitle}>{dayGoal} / dag</Text></View>)}</View><Pressable accessibilityRole="button" accessibilityHint="Växlar mellan tre och fjorton kommande dagar" accessibilityState={{expanded:showAllGoals}} accessibilityLabel={showAllGoals?'Visa bara de tre närmaste dagarna':'Visa alla fjorton kommande mål'} onPress={()=>setShowAllGoals(v=>!v)} style={styles.moreGoalsButton}><Text style={styles.label}>{showAllGoals?'VISA 3 DAGAR':'VISA ALLA 14 DAGAR'}</Text></Pressable></Card>
+  <Text style={styles.muted}>Dagsmålet är ett högsta riktvärde. Du behöver aldrig röka för att nå det.</Text>
   <Heading>{p.mode==='quit'?'Ditt rökstopp':'Din nedtrappning'}</Heading>
   <Card style={{gap:10}}>
    <View style={styles.grid}>
@@ -147,17 +164,15 @@ export function PlanScreen({profile:p,goal,todayReduction,confirmedDays,withinDa
     <Text style={styles.cardTitle}>{title}</Text><Text style={styles.muted}>{subtitle}</Text>
    </Pressable>):null}
   {pendingSpeed&&speedPreview?<Card style={{gap:10}}><Label>BEKRÄFTA NY TAKT</Label><Text style={styles.cardTitle}>Ändra nedtrappningen?</Text><Text style={styles.muted}>Dagens planerade mål förblir {speedPreview.planStartTarget} cigaretter. Med den nya takten blir målet om sju dagar {speedPreviewGoal} cigaretter per dag. Tidigare registreringar och ditt ursprungliga startdatum behålls.{customGoal?' Ditt egna dagsmål tas bort när du bekräftar, så att den nya takten kan börja gälla.':''}</Text><Pressable accessibilityRole="button" accessibilityLabel="Visa mål för de kommande sju dagarna" accessibilityState={{expanded:showPaceDetails}} style={styles.actionButton} onPress={()=>setShowPaceDetails(v=>!v)}><Text style={styles.label}>{showPaceDetails?'DÖLJ FÖRHANDSVISNING':'VISA VECKANS MÅL'}</Text></Pressable>{showPaceDetails?<View style={styles.milestoneList}>{Array.from({length:7},(_,i)=>{const d=new Date(clock);d.setDate(d.getDate()+i);return <View key={i} accessible accessibilityRole="text" accessibilityLabel={date(d)+', föreslaget dagsmål '+target(speedPreview,d)+' cigaretter'} style={styles.milestoneRow}><Text style={[styles.muted,styles.flexText]}>{i===0?'Idag · ':''}{date(d)}</Text><Text style={styles.cardTitle}>{target(speedPreview,d)} / dag</Text></View>})}</View>:null}<Pressable accessibilityRole="button" accessibilityLabel="Bekräfta ny nedtrappningstakt" style={styles.actionButton} onPress={applySpeed}><Text style={styles.label}>JA, ÄNDRA TAKT</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Avbryt ändring av nedtrappningstakt" style={styles.actionButton} onPress={()=>{setPendingSpeed(null);setShowPaceDetails(false);}}><Text style={styles.muted}>Avbryt</Text></Pressable></Card>:null}
-  <Heading>Kommande mål</Heading><Text style={styles.muted}>De tre närmaste dagarna visas först. Visa alla 14 dagar om du vill planera längre fram.</Text>
-  {customGoal?<Text style={styles.muted}>{scheduled&&daysUntilStop<=0?'Ditt tidigare egna dagsmål har ersatts av målet noll på stoppdatumet. Du kan ändra stoppdatumet ovan om du behöver en ny plan.':scheduled?'Du använder ett eget dagsmål fram till stoppdatumet. På stoppdatumet blir målet noll.':'Du använder ett eget dagsmål. Det gäller tills du återställer det i Inställningar.'}</Text>:null}
-  <Card><View style={styles.milestoneList}>{milestones.map(({date:d,goal:dayGoal},i)=><View key={i} accessible accessibilityRole="text" accessibilityLabel={date(d)+', högsta dagsmål '+dayGoal+' cigaretter'} style={[styles.milestoneRow,i===0&&styles.milestoneToday]}><Text style={[styles.muted,styles.flexText]}>{i===0?'Idag · ':''}{date(d)}</Text><Text style={styles.cardTitle}>{dayGoal} / dag</Text></View>)}</View><Pressable accessibilityRole="button" accessibilityHint="Växlar mellan tre och fjorton kommande dagar" accessibilityState={{expanded:showAllGoals}} accessibilityLabel={showAllGoals?'Visa bara de tre närmaste dagarna':'Visa alla fjorton kommande mål'} onPress={()=>setShowAllGoals(v=>!v)} style={styles.moreGoalsButton}><Text style={styles.label}>{showAllGoals?'VISA 3 DAGAR':'VISA ALLA 14 DAGAR'}</Text></Pressable></Card>
-  <Text style={styles.muted}>Dagsmålet är ett högsta riktvärde. Du behöver aldrig röka för att nå det.</Text>
+
+  </>:null}
  </View>;
 }
 const createStyles=(C:ThemeColors)=>StyleSheet.create({
  link:{color:C.accent,fontSize:16,fontWeight:'700'},
- screen:{gap:24,minWidth:0},planHero:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:20},goalBadge:{width:96,height:96,borderRadius:32,backgroundColor:C.accentSubtle,alignItems:'center',justifyContent:'center',gap:4},actionButton:{minHeight:48,justifyContent:'center',alignSelf:'stretch',paddingHorizontal:12},flexText:{flexShrink:1,minWidth:0},milestoneList:{gap:8},moreGoalsButton:{minHeight:48,justifyContent:'center',alignItems:'center',marginTop:12},milestoneRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.soft},milestoneToday:{borderColor:C.lime,backgroundColor:C.limeSoft},card:{backgroundColor:C.surface,borderRadius:28,padding:22,gap:14},
+ screen:{gap:16,minWidth:0},planHero:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:20},goalBadge:{width:64,height:64,borderRadius:16,backgroundColor:C.accentSubtle,alignItems:'center',justifyContent:'center',gap:4},actionButton:{minHeight:48,justifyContent:'center',alignSelf:'stretch',paddingHorizontal:12},flexText:{flexShrink:1,minWidth:0},milestoneList:{gap:8},moreGoalsButton:{minHeight:48,justifyContent:'center',alignItems:'center',marginTop:12},milestoneRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.soft},milestoneToday:{borderColor:C.lime,backgroundColor:C.limeSoft},card:{backgroundColor:C.surface,borderRadius:16,borderWidth:1,borderColor:C.border,padding:16,gap:14},
  label:{fontSize:11,fontWeight:'800',letterSpacing:1.5,color:C.lime,flexShrink:1},heading:{fontSize:19,fontWeight:'800',color:C.white,flexShrink:1},
- heroNumber:{fontSize:48,fontWeight:'900',color:C.white,flexShrink:1},statValue:{fontSize:26,fontWeight:'800',color:C.white,flexShrink:1},cardTitle:{fontSize:16,fontWeight:'800',color:C.white,flexShrink:1},
+ heroNumber:{fontSize:40,fontWeight:'900',color:C.white,flexShrink:1},statValue:{fontSize:20,fontWeight:'800',color:C.white,flexShrink:1},cardTitle:{fontSize:16,fontWeight:'800',color:C.white,flexShrink:1},
  muted:{fontSize:15,color:C.dim,flexShrink:1},divider:{height:1,backgroundColor:C.border},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:10},sectionRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:10},
  progressTrack:{height:9,borderRadius:5,backgroundColor:C.soft,overflow:'hidden'},progressFill:{height:'100%',backgroundColor:C.lime,borderRadius:5},

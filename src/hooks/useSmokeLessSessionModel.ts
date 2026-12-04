@@ -1,3 +1,5 @@
+import {googleOnboardingPending,takeGoogleOnboarding} from '../onboardingGoogleHandoff';
+import {completeOnboarding} from '../domain/onboarding';
 import {useAccountDeletion} from './useAccountDeletion';
 import {useActionPlans} from './useActionPlans';
 import {usePersonalJourney} from './usePersonalJourney';
@@ -38,9 +40,23 @@ export function useSmokeLessSessionModel(sessionUser:AccountUser|null,verifyCurr
  const {accountUser,emailVerified,verificationBusy,accountBusy,accountMode,setAccountMode,accountEmail,setAccountEmail,accountPassword,setAccountPassword,migrationBusy,cloudPreviewBusy,cloudPreviewResult,previewCloud,requestCloudImport,verificationAction,sendSignedInPasswordReset,accountAction,googleAccountAction,linkGoogleAction,inspectCloudData,requestGuestReset,requestGuestMigration}=useAccountFlow({sessionUser,verifyCurrentUid,data,setData,storageRef,loadedDataRef,setTab,showMessage,ask});
  const deletion=useAccountDeletion({uid:sessionUser?.uid??null,verifyCurrentUid,storageRef,busyElsewhere:migrationBusy||cloudPreviewBusy||accountBusy,ask,showMessage});
  const dataRef=useRef(data);dataRef.current=data;
- const {syncStatus,retrySync}=useCloudSync({data,setData,dataRef,ready:sessionReady&&deletion.ready,sessionUser,migrationBusy,cloudPreviewBusy,verifyCurrentUid});
+ const {syncStatus,syncPhase,retrySync}=useCloudSync({data,setData,dataRef,ready:sessionReady&&deletion.ready,sessionUser,migrationBusy,cloudPreviewBusy,verifyCurrentUid});
 
-  const {p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly}=useMemo(()=>getDashboardMetrics(data,clock),[data,Math.floor(clock/60000)]);
+ const [applyingGoogleOnboarding,setApplyingGoogleOnboarding]=useState(()=>!!sessionUser&&googleOnboardingPending());
+ useEffect(()=>{
+  if(!applyingGoogleOnboarding||!sessionUser||!sessionReady||!deletion.ready||syncPhase!=='synced')return;
+  const uid=sessionUser.uid;
+  let active=true;
+  const isCurrent=()=>active&&verifyCurrentUid()===uid;
+  void takeGoogleOnboarding(uid,isCurrent).then(profile=>{
+   if(!isCurrent())return;
+   if(profile)setData(current=>completeOnboarding(current,profile));
+   setApplyingGoogleOnboarding(false);
+  });
+  return()=>{active=false;};
+ },[applyingGoogleOnboarding,sessionUser?.uid,sessionReady,deletion.ready,syncPhase]);
+
+  const {p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly}=useMemo(()=>getDashboardMetrics(data,clock),[data,clock]);
  
  const {remove,go:goToTab,changeProfile,changeDailyTarget,period,setPeriod}=useSessionActions({setData,ask,setTab});
  const go=(next:typeof tab)=>{if(tab==='sos'&&next!=='sos')stopSos();goToTab(next);};
@@ -51,5 +67,21 @@ export function useSmokeLessSessionModel(sessionUser:AccountUser|null,verifyCurr
   previousTabRef.current=tab;
  },[tab]);
 
- return {deletion,actionPlans,journey,data,setData,ready:sessionReady,loadError,tab,goBack:navigateBack,resetToHome,clock,dialog,setDialog,ask,sosProps,startSos,backup,setBackup,onChangeMode,onExportBackup,onRestoreBackup,onStep,setOnStep,mode,setMode,speed,setSpeed,scheduled,setScheduled,quitDay,setQuitDay,baseline,setBaseline,packSize,setPackSize,packPrice,setPackPrice,begin,registerOpen,setRegisterOpen,feeling,setFeeling,cigTrigger,setCigTrigger,register,openRegister,skipRegister,accountUser,emailVerified,verificationBusy,accountBusy,accountMode,setAccountMode,accountEmail,setAccountEmail,accountPassword,setAccountPassword,migrationBusy,cloudPreviewBusy,cloudPreviewResult,previewCloud,requestCloudImport,verificationAction,sendSignedInPasswordReset,accountAction,googleAccountAction,linkGoogleAction,inspectCloudData,requestGuestReset,requestGuestMigration,syncStatus,retrySync,p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly,remove,go,changeProfile,changeDailyTarget,period,setPeriod};
+ const updateState=useRef({uid:sessionUser?.uid??null,allowed:false});
+ updateState.current={
+  uid:sessionUser?.uid??null,
+  allowed:tab==='updates'&&sessionReady&&deletion.ready&&!loadError&&!dialog&&!registerOpen&&
+   !accountBusy&&!verificationBusy&&!migrationBusy&&!cloudPreviewBusy&&!applyingGoogleOnboarding&&syncPhase!=='syncing',
+ };
+ const prepareUpdateReload=async()=>{
+  const uid=updateState.current.uid;
+  const safe=()=>updateState.current.allowed&&updateState.current.uid===uid&&verifyCurrentUid()===uid;
+  if(!safe())return false;
+  await storageRef.current.flush();
+  const snapshot=storageRef.current.getSnapshot();
+  const savedUid=snapshot?.session.kind==='account'?snapshot.session.uid:null;
+  return safe()&&savedUid===uid&&snapshot?.data===dataRef.current;
+ };
+
+ return {prepareUpdateReload,applyingGoogleOnboarding,deletion,actionPlans,journey,data,setData,ready:sessionReady,loadError,tab,goBack:navigateBack,resetToHome,clock,dialog,setDialog,ask,sosProps,startSos,backup,setBackup,onChangeMode,onExportBackup,onRestoreBackup,onStep,setOnStep,mode,setMode,speed,setSpeed,scheduled,setScheduled,quitDay,setQuitDay,baseline,setBaseline,packSize,setPackSize,packPrice,setPackPrice,begin,registerOpen,setRegisterOpen,feeling,setFeeling,cigTrigger,setCigTrigger,register,openRegister,skipRegister,accountUser,emailVerified,verificationBusy,accountBusy,accountMode,setAccountMode,accountEmail,setAccountEmail,accountPassword,setAccountPassword,migrationBusy,cloudPreviewBusy,cloudPreviewResult,previewCloud,requestCloudImport,verificationAction,sendSignedInPasswordReset,accountAction,googleAccountAction,linkGoogleAction,inspectCloudData,requestGuestReset,requestGuestMigration,syncStatus,syncPhase,retrySync,p,today,todayCount,goal,sorted,last,duration,planWeek,confirmedDays,withinDays,todayReduction,recentCravings,cravingTriggers,cigaretteTriggers,weekly,remove,go,changeProfile,changeDailyTarget,period,setPeriod};
 }

@@ -1,23 +1,48 @@
-import {SettingsSection} from '../components/SettingsSection';
+import {BetaFeedbackSettings} from '../components/BetaFeedbackSettings';
+import {SettingsGroup,SettingsRow} from '../components/SettingsRows';
+import {Bell,Download,LayoutGrid,MessageSquare,Palette} from 'lucide-react-native';
+import type {SettingsTab,Tab} from '../hooks/useSessionNavigation';
 import {AppearanceSettings} from '../components/AppearanceSettings';
+import {SettingsSwitch} from '../components/SettingsSwitch';
 import {PreviewUpdateSettings} from '../components/PreviewUpdateSettings';
 import Constants from 'expo-constants';
 import React,{useEffect,useState} from 'react';
 import {ReminderSettings} from '../components/ReminderSettings';
-import {Pressable,StyleSheet,Text,View} from 'react-native';
-import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
-import {AppCard,AppButton} from '../components/ui';
+import {StyleSheet,Text,View} from 'react-native';
+import {useAppTheme,useThemeStyles,type ThemeColors} from '../theme';
+import {AppCard} from '../components/ui';
 import type {Data} from '../domain';
 import {setWidgetOptIn,widgetOptedIn,refreshWidgetSnapshot} from '../widgets/widgetPreferences';
 
-type Props={data:Data};
+import type {PrepareUpdateReload} from '../updates/previewUpdateService';
+
+type Props={prepareUpdateReload?:PrepareUpdateReload;data:Data;tab?:SettingsTab;onNavigate:(tab:Tab)=>void};
 export function validReminderTime(hourText:string,minuteText:string){return /^[0-9]{1,2}$/.test(hourText)&&/^[0-9]{1,2}$/.test(minuteText)&&Number(hourText)<=23&&Number(minuteText)<=59}
 export function reminderStatusMessage(optedIn:boolean,permissionGranted:boolean,hasSavedId:boolean,hasScheduledId:boolean){if(!optedIn)return 'Påminnelser är avstängda.';if(!permissionGranted)return 'Notisbehörighet saknas. Tillåt notiser i telefonens inställningar och aktivera sedan påminnelsen igen.';return hasSavedId&&hasScheduledId?'Påminnelse är schemalagd och notiser är tillåtna.':'Ingen aktiv påminnelse hittades. Tryck Aktivera påminnelse för att schemalägga.'}
-const Card=({children,style}:{children:React.ReactNode;style?:React.ComponentProps<typeof AppCard>['style']})=><AppCard tone="surface" style={style}>{children}</AppCard>;
-const Button=({title,onPress,secondary=false}:{title:string;onPress:()=>void;secondary?:boolean})=><AppButton title={title} onPress={onPress} secondary={secondary} secondaryTone="elevated"/>;
-export function SettingsScreen({data}:Props){
- const C=useThemeColors(); const styles=useThemeStyles(createStyles);
+export function SettingsScreen({data,tab,onNavigate,prepareUpdateReload}:Props){
+ const preview=Constants.expoConfig?.extra?.appVariant==='preview';
+ const {mode}=useAppTheme();
+ const modeLabel=mode==='light'?'Ljust':mode==='dark'?'Mörkt':'System';
+ if(tab==='appearance')return <AppearanceSettings/>;
+ if(tab==='notifications')return <ReminderSettings/>;
+ if(tab==='widgets')return <WidgetSettings data={data}/>;
+ if(tab==='updates')return preview?<PreviewUpdateSettings prepareReload={prepareUpdateReload}/>:null;
+ if(tab==='feedback')return preview?<BetaFeedbackSettings/>:null;
+ return <View style={{gap:16}}>
+  <SettingsGroup title="Personliga inställningar">
+   <SettingsRow title="Utseende" description={modeLabel} icon={Palette} onPress={()=>onNavigate('appearance')}/>
+   <SettingsRow title="Notiser" description="Påminnelser och tysta tider" icon={Bell} onPress={()=>onNavigate('notifications')}/>
+   <SettingsRow title="Android-widgetar" description="Innehåll och integritet på hemskärmen" icon={LayoutGrid} onPress={()=>onNavigate('widgets')} last/>
+  </SettingsGroup>
+  {preview&&<SettingsGroup title="App och support">
+   <SettingsRow title="Appuppdateringar" description="Sök efter OTA-uppdateringar och öppna betaportalen" icon={Download} onPress={()=>onNavigate('updates')}/>
+   <SettingsRow title="Feedback och felrapport" description="Rapportera ett problem eller föreslå en förbättring" icon={MessageSquare} onPress={()=>onNavigate('feedback')} last/>
+  </SettingsGroup>}
+ </View>;
+}
 
+function WidgetSettings({data}:{data:Data}){
+ const styles=useThemeStyles(createStyles);
  const [widgetEnabled,setWidgetEnabled]=useState(false);
  const [widgetBusy,setWidgetBusy]=useState(true);
  const [widgetMessage,setWidgetMessage]=useState('');
@@ -37,31 +62,21 @@ export function SettingsScreen({data}:Props){
   }finally{setWidgetBusy(false)}
  };
 
- return <View style={styles.screen}>
-  {Constants.expoConfig?.extra?.appVariant==='preview'?<SettingsSection title="Sök efter uppdateringar" description="Appuppdateringar och nya Preview-versioner"><PreviewUpdateSettings/></SettingsSection>:null}
-  <SettingsSection title="Utseende" description="Ljust, mörkt eller systemtema"><AppearanceSettings/></SettingsSection>
-
-  <SettingsSection title="Android-widget" description="Välj vad som visas på hemskärmen">
-  <Card style={{gap:10,padding:18}}>
-   <Text style={styles.muted}>Du väljer själv om dagens antal och mål får visas på hemskärmen. Lägg till widgeten från telefonens hemskärm när du har aktiverat den här.</Text>
-   <Pressable accessibilityRole="switch" accessibilityLabel="Tillåt dagsframsteg i Android-widget" accessibilityState={{checked:widgetEnabled,disabled:widgetBusy}} disabled={widgetBusy} onPress={toggleWidget} style={[styles.inline,{justifyContent:'space-between',minHeight:48,paddingVertical:10}]}>
-    <Text style={[styles.cardTitle,{flexShrink:1}]}>{widgetEnabled?'Tillåtet':'Inte tillåtet'}</Text><Text style={{color:C.lime,fontWeight:'800'}}>{widgetEnabled?'PÅ':'AV'}</Text>
-   </Pressable>
+ return <View style={{gap:16}}>
+  <AppCard style={styles.card}>
+   <Text accessibilityRole="header" style={styles.heading}>Dagens framsteg</Text>
+   <SettingsSwitch label="Visa dagens antal och mål" value={widgetEnabled} disabled={widgetBusy} onValueChange={()=>void toggleWidget()}/>
+   <Text style={styles.muted}>Den vanliga och kompakta widgeten kan visa dagens antal och mål på hemskärmen när du tillåter det.</Text>
    {widgetMessage?<Text accessibilityLiveRegion="polite" style={styles.muted}>{widgetMessage}</Text>:null}
-  </Card>
-  </SettingsSection>
-  <SettingsSection title="Påminnelser" description="Tider, tysta perioder och frivilliga notiser"><ReminderSettings/></SettingsSection>
-
-  <Text style={[styles.muted,{textAlign:'center',paddingHorizontal:12,paddingVertical:9}]}>Smoke Less hjälper dig att följa din utveckling och ersätter inte medicinsk rådgivning.</Text>
+  </AppCard>
+  <AppCard style={styles.card}>
+   <Text accessibilityRole="header" style={styles.heading}>Genvägar</Text>
+   <Text style={styles.muted}>Registrera och SOS öppnar motsvarande vy. Registreringsgenvägen sparar ingen cigarett automatiskt. Genvägarna visar inga personliga uppgifter.</Text>
+  </AppCard>
+  <AppCard style={styles.card}>
+   <Text accessibilityRole="header" style={styles.heading}>Lägg till en widget</Text>
+   <Text style={styles.muted}>Håll ned på en tom plats på Androids hemskärm, öppna Widgetar och sök efter Smoke Less.</Text>
+  </AppCard>
  </View>;
 }
-const createStyles=(C:ThemeColors)=>StyleSheet.create({
- screen:{gap:20},card:{backgroundColor:C.surface,borderRadius:24,padding:15,borderWidth:1,borderColor:C.border,gap:9},
- inline:{flexDirection:'row',alignItems:'center',gap:12},inlineHeading:{flexDirection:'row',alignItems:'center',gap:9},
- actionIcon:{width:36,height:36,borderRadius:11,backgroundColor:C.elevated,alignItems:'center',justifyContent:'center'},
- heading:{fontSize:19,fontWeight:'800',color:C.white},cardTitle:{fontSize:16,fontWeight:'800',color:C.white},muted:{fontSize:15,color:C.muted,lineHeight:23},
- button:{backgroundColor:C.lime,padding:13,borderRadius:14,alignItems:'center',justifyContent:'center',minHeight:48},buttonSecondary:{backgroundColor:C.elevated,borderWidth:1,borderColor:C.border},
- buttonText:{color:C.onAccent,fontWeight:'900',fontSize:15},
- timeInput:{minHeight:48,flex:1,minWidth:0,textAlign:'center'},
- input:{backgroundColor:C.elevated,borderRadius:14,borderWidth:1,borderColor:C.border,color:C.white,padding:12,minHeight:110,textAlignVertical:'top',fontSize:15},
-});
+const createStyles=(C:ThemeColors)=>StyleSheet.create({card:{gap:10,padding:14,borderRadius:18,borderWidth:1,borderColor:C.border},heading:{fontSize:17,fontWeight:'700',color:C.text},muted:{fontSize:15,color:C.muted,lineHeight:23}});

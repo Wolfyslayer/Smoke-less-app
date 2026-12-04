@@ -11,11 +11,11 @@ function fixture(initial={}){const values=new Map(Object.entries(initial)),activ
 test('quiet window handles overnight, boundaries and all-day silence',()=>{
  assert.equal(quiet(22,0,defaults),true);assert.equal(quiet(6,59,defaults),true);assert.equal(quiet(7,0,defaults),false);assert.equal(quiet(21,59,defaults),false);
  assert.equal(quiet(10,0,{...defaults,quietStart:9,quietEnd:17}),true);assert.equal(quiet(12,0,{...defaults,quietStart:7,quietEnd:7}),true);assert.equal(quiet(23,0,{...defaults,quiet:false}),false);
- assert.throws(()=>requests({...defaults,checkin:true,hour:23}));assert.throws(()=>requests({...defaults,hour:NaN}));assert.throws(()=>requests({...defaults,minute:60}));
+ assert.throws(()=>requests({...defaults,master:true,checkin:true,hour:23}));assert.throws(()=>requests({...defaults,hour:NaN}));assert.throws(()=>requests({...defaults,minute:60}));
  assert.equal(normalize(null).checkin,false);assert.equal(requests(defaults).length,0);
 });
 test('content is generic and schedules never read health or profile data',()=>{
- const list=requests({...defaults,checkin:true,risk:true,frequency:'weekly'});assert.equal(list.length,2);assert.equal(list[0].weekly,true);assert.equal(list[1].weekly,false);
+ const list=requests({...defaults,master:true,checkin:true,risk:true,frequency:'weekly'});assert.equal(list.length,2);assert.equal(list[0].weekly,true);assert.equal(list[1].weekly,false);
  for(const item of list)assert.doesNotMatch(item.body,/rök|cigarett|antal|missat|konto|nedtrappning/i);
 });
 test('legacy preferences migrate without requesting permission or rescheduling',async()=>{
@@ -23,15 +23,53 @@ test('legacy preferences migrate without requesting permission or rescheduling',
  const view=await f.service.read();assert.equal(view.settings.checkin,true);assert.equal(view.settings.frequency,'weekly');assert.equal(view.settings.hour,18);assert.equal(view.settings.minute,30);assert.equal(view.active,0);assert.equal(f.active.size,0);assert.ok(!f.events.includes('permission'));
 });
 test('parallel activations serialize, use stable IDs and leave only the final choices',async()=>{
- const f=fixture();await Promise.all([f.service.apply({...defaults,checkin:true,risk:true}),f.service.apply({...defaults,risk:true,riskHour:16})]);
+ const f=fixture();await Promise.all([f.service.apply({...defaults,master:true,checkin:true,risk:true}),f.service.apply({...defaults,master:true,risk:true,riskHour:16})]);
  assert.equal(f.active.size,1);assert.equal([...f.active.values()][0].hour,16);assert.equal((await f.service.read()).active,1);
  await f.service.disable();assert.equal(f.active.size,0);assert.equal((await f.service.read()).settings.risk,false);
 });
 test('permission denial, disk failure and partial schedule failure leave no newly active reminders',async()=>{
- for(const failure of ['deny','failStore','failSchedule']){const f=fixture();f[failure]();await assert.rejects(f.service.apply({...defaults,checkin:true,risk:true}));assert.equal(f.active.size,0);}
- const f=fixture();f.failSchedule();await assert.rejects(f.service.apply({...defaults,checkin:true,risk:true}));await f.service.apply({...defaults,checkin:true});assert.equal(f.active.size,1);
+ for(const failure of ['deny','failStore','failSchedule']){const f=fixture();f[failure]();await assert.rejects(f.service.apply({...defaults,master:true,checkin:true,risk:true}));assert.equal(f.active.size,0);}
+ const f=fixture();f.failSchedule();await assert.rejects(f.service.apply({...defaults,master:true,checkin:true,risk:true}));await f.service.apply({...defaults,master:true,checkin:true});assert.equal(f.active.size,1);
 });
 test('cancel errors are surfaced and invalid preferences cannot cause automatic activation',async()=>{
  const f=fixture();f.failCancel();await assert.rejects(f.service.disable(),/telefonens inställningar/);
  const bad=fixture({'smokeless:reminders:v2':'broken'});bad.active.set('smokeless-checkin-v2',{});await assert.rejects(bad.service.read(),/kunde inte läsas/);assert.equal(bad.active.size,0);assert.ok(!bad.events.includes('permission'));
+});
+
+test('master off cancels schedules, retains saved categories and never requests permission',async()=>{
+ const f=fixture();
+ await f.service.apply({...defaults,master:true,checkin:true,risk:true});
+ const saved=(await f.service.read()).settings;
+ f.events.length=0;
+ await f.service.apply({...saved,master:false});
+ const disabled=await f.service.read();
+ assert.equal(disabled.active,0);
+ assert.equal(disabled.settings.checkin,true);
+ assert.equal(disabled.settings.risk,true);
+ assert.ok(!f.events.includes('permission'));
+ await f.service.apply({...disabled.settings,master:true});
+ assert.equal((await f.service.read()).active,2);
+});
+
+test('existing v2 category preferences retain their master state without prompting',async()=>{
+ const saved={...defaults,checkin:true};
+ delete saved.master;
+ const f=fixture({'smokeless:reminders:v2':JSON.stringify(saved)});
+ f.active.set('smokeless-checkin-v2',{});
+ const view=await f.service.read();
+ assert.equal(view.settings.master,true);
+ assert.equal(view.active,1);
+ assert.deepEqual(f.events,[]);
+});
+
+test('unscheduled legacy choices stay inactive when migrated to automatic saving',async()=>{
+ const saved={...defaults,risk:true};
+ delete saved.master;
+ const f=fixture({'smokeless:reminders:v2':JSON.stringify(saved)});
+ const {settings}=await f.service.read();
+ assert.equal(settings.master,false);
+ assert.equal(settings.risk,true);
+ await f.service.apply({...settings,riskHour:16});
+ assert.equal(f.active.size,0);
+ assert.ok(!f.events.includes('permission'));
 });

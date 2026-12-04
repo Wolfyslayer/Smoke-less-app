@@ -1,4 +1,5 @@
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut as firebaseSignOut,sendEmailVerification as firebaseSendEmailVerification,reload,GoogleAuthProvider,EmailAuthProvider,reauthenticateWithCredential,linkWithCredential,signInWithCredential} from '@react-native-firebase/auth';
+import './accountDeletionQa';
 export type AccountUser={uid:string;email:string|null;emailVerified:boolean};
 const client=()=>getAuth();
 export function observeUser(callback:(user:AccountUser|null)=>void){return onAuthStateChanged(client(),user=>callback(user?{uid:user.uid,email:user.email,emailVerified:user.emailVerified}:null))}
@@ -14,7 +15,8 @@ export async function signInWithGoogleCredential(idToken:string){
  const auth=client();
  if(auth.currentUser)throw Error('Du är redan inloggad. Logga ut innan du byter konto.');
  try{
-  await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+  const result=await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+  return result.user.uid;
  }catch(error){
   // Do not automatically link accounts or transfer history after a credential conflict.
   // The existing UID-scoped session and cloud sync remain the only data authority.
@@ -33,4 +35,10 @@ export async function linkGoogleToEmailAccount(idToken:string,password:string,ex
  if(auth.currentUser?.uid!==expectedUid)throw Error('Kontot ändrades under verifieringen.');
  await linkWithCredential(user,GoogleAuthProvider.credential(idToken));
  if(auth.currentUser?.uid!==expectedUid)throw Error('Kontot ändrades under Google-kopplingen.');
+}
+
+export function getSignInMethods(uid:string):{hasPassword:boolean;hasGoogle:boolean}{
+ const user=client().currentUser;
+ const methods=user?.uid===uid?user.providerData:[];
+ return {hasPassword:methods.some(provider=>provider.providerId==='password'),hasGoogle:methods.some(provider=>provider.providerId==='google.com')};
 }

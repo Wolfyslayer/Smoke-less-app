@@ -1,5 +1,89 @@
 # Smoke Less – masterplan för utveckling och lansering
 
+## Kandidatarbete från 2026-12-02
+
+Arbetet fortsätter i [PR #184](https://github.com/Wolfyslayer/Smoke-less-app/pull/184).
+Checklistorna i design- och funktionsdokumenten används för de nya
+acceptanskraven. Fas 32:s fasta 8 × 4 räknas separat.
+
+1. Gemensam UI och appövergripande förfining enligt [designen](PROFILE_SETTINGS_REDESIGN.md).
+2. Profil, kontovyer och separata inställningssidor enligt samma design.
+3. Rökfri dagsavstämning i Hem och Registrera, med synkad status och historik.
+4. Tillförlitliga notiser enligt [notiskraven](NOTIFICATION_RELIABILITY.md).
+5. Exakt ändringslogg, kontrollerad installation och omstart enligt [OTA-kraven](PREVIEW_UPDATE_UX.md).
+6. Samordnad backend-PR för nya push- och OTA-kontrakt där de behövs.
+7. Automatisk regression och fysisk Android-acceptans. Fysiska prov redovisas per kandidat.
+
+Kodmilstolpe: delade inställningsrader, profilens grupper och typade
+inställningsdestinationer. Notisklockan öppnar Notiser. Befintliga
+formulär och lagringstjänster används på de nya undersidorna. Utseende
+och Om Smoke Less använder samma kompakta rader som inställningsöversikten.
+Data och synkronisering visar faktisk synkstatus och erbjuder manuellt
+försök när synken väntar eller har misslyckats. Mitt konto länkar till en
+separat Kontosäkerhet-vy med Firebase-kontots inloggningsmetoder.
+Lösenordsfältet för Google-koppling öppnas uttryckligen och är lokalt för vyn.
+Fysisk kontroll av tema, textstorlek, TalkBack, tangentbord och Tillbaka återstår.
+Framstegskortet visar faktiska registreringar när dagsmålet är noll.
+Historik och statistik använder samma beräkning för bekräftat rökfria dagar.
+Hem och Registrera har en gemensam rökfri avstämning i Sluta helt.
+Ångring och cigarettregistrering använder samma avstämning som tidigare.
+Kontosynk prövar ändringar mot observerad Firestore-revision, med lokalt
+kontobunden synkmetadata som följer kontots raderingsskydd. När ingen
+tidigare revision finns och posterna skiljer sig behålls konfliktspärren.
+Android-acceptans på två enheter, inklusive offline, omstart och
+återanslutning, återstår.
+
+Lokala påminnelser har ett eget huvudreglage som avbokar scheman men
+bevarar kategorival. Notisbehörighet visas från Android och läses om när
+appen återgår till förgrunden. Kategorier sparas direkt och giltiga tidsval sparas vid avslutad
+redigering. Avstämningar och risksituationer har separata Android-kanaler.
+Notistryck på Android öppnar Registrera för avstämning och SOS för
+risksituationer. Navigeringen väntar tills appsessionen är klar.
+Tryck på en OTA-push går till Appuppdateringar och visar erbjudandet
+först när en ny kontroll matchar notisens exakta ID. Webb-PR #60
+innehåller kö och Expo-arbetare. Appen erbjuder frivillig registrering
+med godkänt betakonto och sparar en avregistreringsnyckel för installationen.
+Huvudreglaget initierar avregistrering och rensar visade appnotiser.
+Konfiguration, driftgodkännande och fysisk leveransverifiering återstår.
+Preview kan slå upp anteckningar med exakt erbjudet Android-uppdaterings-ID
+och jämför erbjudet ID med hämtad manifestidentitet. Webb-PR #58 lägger till
+lookup-vyn. Publiceringsflödet verifierar att uppdaterings-ID:t sparades.
+Manuell sökning visar installationserbjudandet med Senare. En verifierad
+OTA ber Expo starta om när den aktiva sessionens skrivningar är klara.
+Förgrundskontroll är tidsbegränsad som startkontrollen. Godkänd migrering,
+serverpush och Android-acceptans återstår. Android-buildar hämtas via
+den privata betaportalen, som kontrollerar betabehörigheten.
+
+Feedback har grupperat rapportval, rapportfält och separat betakonto.
+Förhandsvisning av enhetsuppgifter visas vid aktivt tillval. Widgetvyn
+skiljer framsteg och integritet från genvägar och instruktioner. Planvyn
+använder samma radiovalsrader för rökmål och stoppdatum. Förhandsvisning
+och uttrycklig bekräftelse för måländringar finns kvar. Översiktens
+dagssummering använder en genomgång av historiken efter ett mätt Node-prov.
+Android-renderingen återstår att profilera.
+
+## PR-ansvar granskat 2026-11-21
+
+PR #184 har använts som samlingsgren för den senaste UI-kandidaten och integrationer från tidigare faser. Dess stora diff omfattar därför flera fasers arbete. Varje fas behåller sin befintliga käll-PR och sina egna acceptansgrindar. Widgetarnas nya visuella polering ligger i fas 30/PR #182 och integreras i samlingsgrenen för kandidatbygget.
+
+| Fas och PR | Verifierad framdrift vid granskningen | Återstående arbete |
+| --- | --- | --- |
+| 25, #173 | 1/8 huvudpunkter, senaste säkerhetsrättning inväntar CI | Full raderings-/återhämtningsmatris, fysisk Android/tillgänglighet, policy/retention och slutliga releasegrindar. |
+| 27, #175 | 3/8 och 24/32, grön CI | Visuell tema-/enhetsacceptans, full tillgänglighet och fasavslut. Senare referens-UI finns på samlingsgrenen. |
+| 28, #180 | 6/8 och 29/32, grön CI | Fysisk profil-/inställningsacceptans och fasavslut. |
+| 29, #181 | 6/8 och 28/32, grön CI | Verklig APK-/OTA-/publiceringsacceptans och uttryckligt lanseringsbeslut. |
+| 30, #182 | 2/8, nya widgetändringar inväntar CI och native-prov | Språk/knappar, notiser, widgets, stora texter, konto-/dataskydd och releaseacceptans. |
+| 31, #183 | 2/8 och 20/32, grön CI | Körning av hela Android E2E-flödet och verifierad runner, regressioner och fasavslut. |
+| 32, #184 | 6/8 och 29/32 på be6c969, grön CI | Faktisk profilering, motiverade renderingsåtgärder, kandidatacceptans och slutgodkänd PR. |
+
+Fas 26 kräver lansering och verklig återkoppling. Framdrift hämtas från senaste PR-head och dess fasta checklista. Nya commits kräver egna obligatoriska CI-resultat. En APK från samlingsgrenen stänger ingen annan fas automatiskt.
+
+**Kompletterande online-QA 2026-11-17:** Två anslutna QA-emulatorer verifierade positiv postsynk, radering från sekundärklienten, spärr och återhämtning på primärklienten samt automatisk processomstart på båda. Raderad kontocache försvann och confirmed-markörer behölls. Kontrollkontots molndata och befintliga lokala cache samt primärklientens gästcache bevarades exakt. Se ACCOUNT_DELETION_TWO_DEVICE_QA.md. Full konflikt-/fel-/widgetmatris och fristående kandidatacceptans återstår.
+
+**Raderings-QA 2026-11-17:** Ett riktat offlinefall med två separata Android-emulatorer passerade: osynkade poster återuppladdades inte, kontobunden lokal städning och kall återhämtning fungerade, kontrollkontot och gästhistoriken bevarades. Nytt serverprov använder först giltiga klientskrivningar som positiv kontroll och verifierar därefter raderingslåsets avvisning i fyra samlingar. Se ACCOUNT_DELETION_TWO_DEVICE_QA.md. Online-/konflikt-/felmatris och slutlig fristående kandidat är öppna; inga fasta fasräknare eller publika flaggor ändras av detta riktade prov.
+
+**Riktad raderings-QA 2026-11-16:** I befintlig fas 25/PR #173 har en separat Android-debugapp med enbart lokala Firebase-demoemulatorer verifierat egen kontoradering och automatisk processomstart via **Starta om appen**. Andra kontots moln-/lokalhistorik och gästhistorik bevarades exakt. Verkliga omstarts-/återhämtningsfel rättades med regressionstester. Se ACCOUNT_DELETION_LOCAL_QA.md. Ingen publik flagga, Preview-APK, OTA eller webbdistribution aktiverades. Full matris och ny fristående kandidat är fortfarande öppna; fasta checklistor markeras inte färdiga av detta riktade prov.
+
 **Syfte:** Denna fil är projektets långsiktiga, versionshanterade facit för vad vi har beslutat att bygga, vad som återstår och vad som är klart. Läs den tillsammans med `AI_WORKFLOW.md` före varje AI-arbetspass. En fas = en PR. Den aktiva PR:ns fasta huvudchecklista och aktuella CI-resultat styr exakt färdigstatus; markera inte en fas klar i denna fil förrän den är mergad och verifierad.
 
 ## Teststrategi beslutad 2026-11-04
@@ -57,8 +141,8 @@
 | 28.0 | Profil, kontohantering och organiserade inställningar | Startad enligt användarbeslut | — |
 | 29.0 | Fristående Preview APK, GitHub Releases och OTA via EAS | Pågår i PR #181; riktig APK och publicering ej verifierade | #181 |
 | 30.0 | Release Polish och beredskap för GitHub-/webbdistribution | Pågår i PR #182; offentlig release kräver uttryckligt beslut | #182 |
-| 31.0 | Automatiserade Android-flödestester och regressionsskydd | Pågår i PR #183; Android E2E återstår | #183 |
-| 32.0 | Arkitektur, kodhälsa och långsiktigt underhåll | Planerad; efter fas 31 | — |
+| 31.0 | Automatiserade Android-flödestester och regressionsskydd | Kodunderlag 2/8 och 20/32; CI grön, verklig E2E ej körd | docs/PHASE_31_ANDROID_REGRESSION.md |
+| 32.0 | Arkitektur, kodhälsa och långsiktigt underhåll | Kodmilstolpe 6/8 och 28/32; isolerad säkerhets-CI grön, nästa push/slutacceptans kvar | docs/PHASE_32_MAINTENANCE.md |
 
 
 **Statuskorrigering 2026-11-05:** Fas 16.0 mergades i PR #156 (squash-commit `593d6c2`). Äldre inventerings- och checklistesektioner längre ned är historiska ögonblicksbilder, inte aktuell fasstatus. Androids PNG-export/systemdelning, Safe Area på olika enheter och bred manuell regression är inte enhetsverifierade och ingår i fas 25. En särskild visuell korrigering av delningskortet planeras i fas 17.
@@ -394,7 +478,7 @@ Detta beslut **ersätter äldre Google Play- och Expo-distributionsformuleringar
 
 ### Fas 31.0 – fast checklista (8 × 4 = 32)
 
-**Status:** Förberedelser och snabba regressioner: 2/8 huvudpunkter (25 %), 19/32 delpunkter (59,375 %). Senaste CI väntar; inget Android E2E-flöde kördes.
+**Status:** Förberedelser och snabba regressioner: 2/8 huvudpunkter (25 %), 20/32 delpunkter (62,5 %). Senaste 5712b4b har grön validate/rules; inget Android E2E-flöde kördes.
 
 1. **Teststrategi och riskprioritering (4/4)**
    - [x] 1.1 Inventera testsviter, manuella fall och CI.
@@ -431,66 +515,72 @@ Detta beslut **ersätter äldre Google Play- och Expo-distributionsformuleringar
    - [ ] 7.2 Kör Android E2E vid releasekandidat eller manuellt val.
    - [ ] 7.3 Publicera anonymiserade testresultat och felrapporter.
    - [ ] 7.4 Säkerställ att röda releasekritiska tester blockerar release.
-8. **Verifiering och leverans (1/4)**
+8. **Verifiering och leverans (2/4)**
    - [ ] 8.1 Verifiera testernas stabilitet och felsökningsbarhet.
    - [x] 8.2 Verifiera dataseparation och hemlighetsskydd.
-   - [ ] 8.3 Kontrollera båda obligatoriska CI och Android-buildbehov.
+   - [x] 8.3 Kontrollera båda obligatoriska CI och Android-buildbehov.
    - [ ] 8.4 Slutför PR med dokumenterad täckning och kvarstående manuella fall.
 
 Evidens: PHASE_31_ANDROID_REGRESSION.md. TypeScript, 344 ordinarie + 10 storage + 6 migration PASS lokalt. 4.x/5.x/6.x verifieras av isolerade befintliga kodtester där markerat; ingen Google-/konto-/tema-/widget-/OTA-acceptans på Android påstås. Windows-köraren avvisade fysisk serial före alla ADB-anrop. Maestro och egen runner är inte verifierade.
 
 ---
 
-## Fas 32.0 – Arkitektur, kodhälsa och långsiktigt underhåll (PLANERAD)
+## Fas 32.0 – Arkitektur, kodhälsa och långsiktigt underhåll (PÅGÅR)
 
 **Underlag från granskning 2026-11-15:** `src/components/AppSessionView.tsx` är fortfarande en stor sessions-/navigationsvy på `main`, medan `useSmokeLessSessionModel.ts` samordnar många hooks och `AccountSettingsRoutes.tsx` kopplar samman flera kontovyer. PR #173 ändrar 71 filer och PR #175 ändrar 65 filer. Detta motiverar en riktad ansvarsfördelnings- och underhållsgranskning, men bevisar inte prestandafel eller att en stor omskrivning behövs. **Syfte:** minska framtida regressionsrisk och förenkla fortsatt utveckling utan att ändra användardata, funktioner eller gränssnitt i onödan. Inga abstraktioner utan konkret nytta.
 
 **Gräns:** Efter fas 31.0 enligt roadmapen. En fas = en PR, 8 fasta huvudpunkter × 4 fasta delpunkter. Påbörja inte medan fas 25/27 är aktiv. Inga produktionsdriftsättningar, raderingar av verkliga konton eller publicering utan uttryckligt godkännande.
 
+### Design V2
+
+Kod finns för Hem, layoutredigeraren, Plan, Registrera och Statistik i PR #184. Översynen av övriga skärmar har börjat med Historik, Fördelar och SOS (6 av 9 V2-punkter påbörjade). Dagsmålet noll aktiverar den rökfria vyn även efter nedtrappning. Slutacceptans och Android-bilder återstår. [Separat V2-checklista](PROFILE_SETTINGS_REDESIGN.md#v2-acceptance-09-separate-from-prior-phase)
+
 ### Fas 32.0 – fast checklista (8 × 4 = 32)
 
-**Status:** Planerad, ej påbörjad. 0/8 huvudpunkter, 0/32 delpunkter (0 %).
+**Status:** Kodmilstolpe: 6/8 huvudpunkter (75 %), 28/32 delpunkter (87,5 %). Isolerad säkerhets-CI grön på 3801bdb; nästa push inväntar CI. Prestandaprofilering och slutacceptans är öppna.
 
-1. **Arkitektur- och beroendeinventering (0/4)**
-   - [ ] 1.1 Kartlägg komponenter, hooks, domän och lagringslager.
-   - [ ] 1.2 Identifiera överlappande ansvar och svårtestad kod.
-   - [ ] 1.3 Granska native/Expo-konfiguration och versionspolicy.
-   - [ ] 1.4 Prioritera endast belagda underhållsproblem.
-2. **Sessions- och navigationsansvar (0/4)**
-   - [ ] 2.1 Separera ren presentationslogik från sessionsbeslut där lämpligt.
-   - [ ] 2.2 Minska onödig prop-drilling med tydliga gränssnitt.
-   - [ ] 2.3 Behåll Android Tillbaka och navigationens beteende.
-   - [ ] 2.4 Lägg till regressionstester före refaktorering.
-3. **Datamodell och lagring (0/4)**
-   - [ ] 3.1 Dokumentera källa till sanning för gäst/konto/moln.
-   - [ ] 3.2 Verifiera migrerings- och konfliktregler.
-   - [ ] 3.3 Håll raderings- och retentionlogik tydligt avgränsad.
-   - [ ] 3.4 Säkra bakåtkompatibilitet och befintlig historik.
-4. **Gemensamma komponenter och teman (0/4)**
-   - [ ] 4.1 Återanvänd UI-komponenter utan dubbel implementation.
-   - [ ] 4.2 Granska tema- och tillgänglighetstokens.
-   - [ ] 4.3 Standardisera fel-/laddningsstatus och meddelanden.
-   - [ ] 4.4 Undvik nya kopplingar mellan UI och Firebase.
-5. **Testbarhet och prestanda (0/4)**
+1. **Arkitektur- och beroendeinventering (4/4)**
+   - [x] 1.1 Kartlägg komponenter, hooks, domän och lagringslager.
+   - [x] 1.2 Identifiera överlappande ansvar och svårtestad kod.
+   - [x] 1.3 Granska native/Expo-konfiguration och versionspolicy.
+   - [x] 1.4 Prioritera endast belagda underhållsproblem.
+2. **Sessions- och navigationsansvar (4/4)**
+   - [x] 2.1 Separera ren presentationslogik från sessionsbeslut där lämpligt.
+   - [x] 2.2 Minska onödig prop-drilling med tydliga gränssnitt.
+   - [x] 2.3 Behåll Android Tillbaka och navigationens beteende.
+   - [x] 2.4 Lägg till regressionstester före refaktorering.
+3. **Datamodell och lagring (4/4)**
+   - [x] 3.1 Dokumentera källa till sanning för gäst/konto/moln.
+   - [x] 3.2 Verifiera migrerings- och konfliktregler.
+   - [x] 3.3 Håll raderings- och retentionlogik tydligt avgränsad.
+   - [x] 3.4 Säkra bakåtkompatibilitet och befintlig historik.
+4. **Gemensamma komponenter och teman (4/4)**
+   - [x] 4.1 Återanvänd UI-komponenter utan dubbel implementation.
+   - [x] 4.2 Granska tema- och tillgänglighetstokens.
+   - [x] 4.3 Standardisera fel-/laddningsstatus och meddelanden.
+   - [x] 4.4 Undvik nya kopplingar mellan UI och Firebase.
+5. **Testbarhet och prestanda (2/4)**
    - [ ] 5.1 Profilera endast mätbara flaskhalsar.
    - [ ] 5.2 Minska onödiga omrenderingar där de verifierats.
-   - [ ] 5.3 Stärk tester för kritiska gränssnitt.
-   - [ ] 5.4 Undvik nya beroenden utan motiverad nytta.
-6. **Bygg- och versionshygien (0/4)**
-   - [ ] 6.1 Granska låsfil, versionspinning och Expo-kompatibilitet.
-   - [ ] 6.2 Separera dev/preview/production i config.
-   - [ ] 6.3 Dokumentera native-ändring kontra OTA-kompatibilitet.
-   - [ ] 6.4 Minimera långsamma och duplicerade CI-jobb.
-7. **Dokumentation och överlämning (0/4)**
-   - [ ] 7.1 Synkronisera AI_WORKFLOW med faktisk fasordning.
-   - [ ] 7.2 Rensa motsägande gamla QA-fashänvisningar utan att tappa historik.
-   - [ ] 7.3 Dokumentera ansvar, drift och felsökningsvägar.
-   - [ ] 7.4 Gör nästa AI-session reproducerbar utan gissningar.
-8. **Verifiering och leverans (0/4)**
-   - [ ] 8.1 Kör typkontroll och samtliga relevanta regressioner.
-   - [ ] 8.2 Verifiera konto/synk/radering med isolerade testdata.
+   - [x] 5.3 Stärk tester för kritiska gränssnitt.
+   - [x] 5.4 Undvik nya beroenden utan motiverad nytta.
+6. **Bygg- och versionshygien (4/4)**
+   - [x] 6.1 Granska låsfil, versionspinning och Expo-kompatibilitet.
+   - [x] 6.2 Separera dev/preview/production i config.
+   - [x] 6.3 Dokumentera native-ändring kontra OTA-kompatibilitet.
+   - [x] 6.4 Minimera långsamma och duplicerade CI-jobb.
+7. **Dokumentation och överlämning (4/4)**
+   - [x] 7.1 Synkronisera AI_WORKFLOW med faktisk fasordning.
+   - [x] 7.2 Rensa motsägande gamla QA-fashänvisningar utan att tappa historik.
+   - [x] 7.3 Dokumentera ansvar, drift och felsökningsvägar.
+   - [x] 7.4 Gör nästa AI-session reproducerbar utan gissningar.
+8. **Verifiering och leverans (2/4)**
+   - [x] 8.1 Kör typkontroll och samtliga relevanta regressioner.
+   - [x] 8.2 Verifiera konto/synk/radering med isolerade testdata.
    - [ ] 8.3 Verifiera båda obligatoriska CI och Android-buildbehov.
    - [ ] 8.4 Slutför PR endast med oförändrat beteende eller dokumenterad förbättring.
+
+Evidens: PHASE_32_MAINTENANCE.md. Regressionstest rött före och grönt efter UID-/synkfasändringen. TypeScript, 348 ordinarie tester, 10 storage och 6 migration, webbexport och Expo-kompatibilitet kontrolleras före push. 8.2 verifierad med riktiga isolerade Auth/Firestore/Functions-emulatorer på 3801bdb; 8.3 inväntar nästa pushs senaste CI; inga riktiga konto-/Android-testresultat påstås. Native-build JA; användaren bygger senare.
 
 ---
 
@@ -1695,3 +1785,6 @@ Fasens **åtta fasta huvudpunkter** återges här utan att ändra nämnaren elle
 - **Prestanda och responsivitet (punkt 5, öppen):** Hemvyn sammanställer röksugshistoriken i en enda genomgång, och PNG-kortet är memoiserat. Renderfasens ref-mutationer i profilens PNG-flöde är borttagna. Kvar är slutlig genomgång av övriga skärmars renderbeteende och layout.
 - **Språk och felmeddelanden (punkt 6, öppen):** Svenska fel- och statusmeddelanden för PNG-delning och påminnelser har förbättrats; ett sent delningsfel visas inte efter att förhandsgranskningen stängts. Kvar är granskning av andra skärmars meddelanden.
 - **Verifieringsgräns:** Gröna GitHub-kontroller på `23a4234` verifierar automatiska kontroller, inte native-delning på Android. Native-build och manuell enhetstestning följer efter merge i fas 25. Inga öppna huvudpunkter markeras klara utan återstående kodgranskning.
+
+
+**Riktad QA 2026-11-16:** Två syntetiska konton har provats i signerad Preview build 3: Android-inloggning, avböjd gästkopiering, separat onboarding/historik, molnsparning och B:s kallstart. Kanonisk serverjämförelse visar A oförändrat vid B:s andra skrivning. Se PHASE_25_QA_RESULTS.md för avgränsningar. Native kontoradering, tvåenhetsmatris och offentlig distributionsacceptans kvarstår; fasta checklistor ändras inte.

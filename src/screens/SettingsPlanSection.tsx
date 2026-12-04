@@ -1,8 +1,9 @@
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
-import {Target,CalendarDays,Minus,Plus} from 'lucide-react-native';
+import {Target,CalendarDays,Minus,Plus,TrendingDown,CalendarClock} from 'lucide-react-native';
 import {useThemeColors,useThemeStyles,type ThemeColors} from '../theme';
 import type {Profile} from '../domain';
+import {SettingsChoiceRow,SettingsGroup} from '../components/SettingsRows';
 import {AppCard} from '../components/ui';
 import {dayKey} from '../domain';
 import {previewDailyTarget,type DailyTargetPreview,type PlanDatePolicy} from '../planTargetPreview';
@@ -13,9 +14,6 @@ type Props={
  onChangeDailyTarget:(preview:DailyTargetPreview)=>void;
 };
 function Card({children,style}:{children:React.ReactNode;style?:React.ComponentProps<typeof AppCard>['style']}){return <AppCard style={style}>{children}</AppCard>}
-function Choice({title,subtitle,selected,onPress}:{title:string;subtitle:string;selected:boolean;onPress:()=>void}){
- const styles=useThemeStyles(createStyles);
-return <Pressable accessibilityRole="radio" accessibilityLabel={title} accessibilityHint={subtitle} accessibilityState={{checked:selected}} onPress={onPress} style={[styles.choice,selected&&styles.selected]}><Text style={styles.cardTitle}>{title}</Text><Text style={styles.muted}>{subtitle}</Text></Pressable>}
 export function SettingsPlanSection({profile:p,goal,onChangeMode,onChangeDailyTarget}:Props){
  const C=useThemeColors(); const styles=useThemeStyles(createStyles);
 
@@ -37,9 +35,13 @@ export function SettingsPlanSection({profile:p,goal,onChangeMode,onChangeDailyTa
    <View style={styles.inline}><View style={styles.heroIcon}><Target size={24} color={C.lime}/></View><View style={{flex:1,minWidth:0,gap:4}}><Text accessibilityRole="header" style={styles.cardTitle}>Din personliga plan</Text><Text style={styles.muted}>Anpassa din resa, ett steg i taget.</Text></View></View>
    <View style={{height:1,backgroundColor:C.border}}/><View style={styles.sectionRow}><Text style={[styles.muted,{flexShrink:1}]}>Nuvarande mål</Text><Text style={{color:C.lime,fontSize:14,fontWeight:'800',flexShrink:1}}>{p.mode==='quit'?'Sluta helt':'Minska gradvis'}</Text></View>
   </Card>
-  <View style={{gap:9}}><View style={styles.inline}><Target size={19} color={C.lime}/><Text accessibilityRole="header" style={styles.heading}>Rökmål</Text></View><Text style={styles.muted}>Välj hur du vill arbeta mot ett rökfritt liv.</Text>
-   <Choice title="Minska gradvis" subtitle="Minska antalet cigaretter i din egen takt" selected={p.mode==='reduce'} onPress={()=>{if(p.mode!=='reduce')onChangeMode('reduce')}}/>
-   <Choice title="Sluta helt" subtitle="Sätt målet till noll cigaretter" selected={p.mode==='quit'} onPress={()=>{if(p.mode!=='quit')onChangeMode('quit')}}/>
+  <View accessibilityRole="radiogroup" accessibilityLabel="Rökmål">
+   <SettingsGroup title="RÖKMÅL">
+    <SettingsChoiceRow title="Minska gradvis" description="Minska antalet cigaretter i din egen takt" icon={TrendingDown}
+     checked={p.mode==='reduce'} onPress={()=>{if(p.mode!=='reduce')onChangeMode('reduce');}}/>
+    <SettingsChoiceRow title="Sluta helt" description="Sätt målet till noll cigaretter" icon={Target}
+     checked={p.mode==='quit'} onPress={()=>{if(p.mode!=='quit')onChangeMode('quit');}} last/>
+   </SettingsGroup>
   </View>
   <Card style={{gap:15,padding:18}}>
    <View style={styles.inline}><View style={styles.actionIcon}><CalendarDays size={20} color={C.lime}/></View><View style={{flex:1,minWidth:0,gap:3}}><Text accessibilityRole="header" style={styles.cardTitle}>Dagligt riktvärde</Text><Text style={styles.muted}>Ändra dagens antal om dina vanor förändras. Din framtida nedtrappning räknas om, men historiken behålls.</Text></View></View>
@@ -51,7 +53,16 @@ export function SettingsPlanSection({profile:p,goal,onChangeMode,onChangeDailyTa
    <Text style={styles.muted}>{p.mode==='quit'?'Vid rökstopp är dagsmålet alltid noll.':p.plannedQuitAt?'Ändringar anpassar nedtrappningen, men ditt stoppdatum ligger kvar.':'Ändringar blir ny utgångspunkt och den valda takten fortsätter.'}</Text>
    {draft?<View style={{gap:12}}>
     <Text accessibilityRole="header" style={styles.cardTitle}>Förhandsgranska nytt dagsmål: {draft.value}</Text>
-    {draft.base.plannedQuitAt?<><Choice title="Behåll valt stoppdatum" subtitle={expired?'Datumet har passerat. Välj automatisk omräkning eller avbryt.':'Det valda datumet ligger fast och framtida mål anpassas.'} selected={policy==='keep'} onPress={()=>setPolicy('keep')}/><Choice title="Räkna om stoppdatum automatiskt" subtitle="Det fasta datumet tas bort. Din sparade takt används från det nya dagsmålet." selected={policy==='automatic'} onPress={()=>setPolicy('automatic')}/></>:null}
+    {draft.base.plannedQuitAt?<View accessibilityRole="radiogroup" accessibilityLabel="Stoppdatum">
+     <SettingsGroup title="STOPPDATUM">
+      <SettingsChoiceRow title="Behåll valt stoppdatum" icon={CalendarDays} checked={policy==='keep'}
+       description={expired?'Datumet har passerat. Välj automatisk omräkning eller avbryt.':'Det valda datumet ligger fast och framtida mål anpassas.'}
+       onPress={()=>setPolicy('keep')}/>
+      <SettingsChoiceRow title="Räkna om stoppdatum automatiskt" icon={CalendarClock} checked={policy==='automatic'}
+       description="Det fasta datumet tas bort. Din sparade takt används från det nya dagsmålet."
+       onPress={()=>setPolicy('automatic')} last/>
+     </SettingsGroup>
+    </View>:null}
     {stale?<Text accessibilityRole="alert" style={styles.muted}>Planen har ändrats sedan förhandsvisningen. Avbryt och välj ditt mål igen.</Text>:null}
     {preview?<><Text style={styles.muted}>{policy==='keep'&&draft.base.plannedQuitAt?'Behållet':'Beräknat'} stoppdatum: {preview.quitAt}. Din ursprungliga start, registreringar, röksug och avstämningar behålls.</Text>{preview.goals.map(row=><Text key={row.day} style={styles.muted}>{row.day}: högst {row.goal} cigaretter</Text>)}</>:<Text accessibilityRole="alert" style={styles.muted}>Det här valet kan inte sparas. Kontrollera datumvalet eller avbryt.</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Bekräfta nytt dagsmål" accessibilityState={{disabled:!preview||stale||!!submitted,busy:!!submitted}} disabled={!preview||stale||!!submitted} style={[styles.choice,(!preview||stale||!!submitted)&&styles.disabled]} onPress={()=>{if(preview&&!stale&&!submitted){setSubmitted(preview);onChangeDailyTarget(preview);}}}><Text style={styles.cardTitle}>{submitted?'Bekräftar…':'Bekräfta nytt dagsmål'}</Text></Pressable>
@@ -65,10 +76,10 @@ const createStyles=(C:ThemeColors)=>StyleSheet.create({
  inline:{flexDirection:'row',alignItems:'center',gap:11,flexWrap:'wrap'},sectionRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8},
  heroIcon:{width:46,height:46,borderRadius:15,backgroundColor:C.limeSoft,alignItems:'center',justifyContent:'center'},
  actionIcon:{width:36,height:36,borderRadius:11,backgroundColor:C.elevated,alignItems:'center',justifyContent:'center'},
- heading:{fontSize:19,fontWeight:'800',color:C.white},cardTitle:{fontSize:16,fontWeight:'800',color:C.white},
+ cardTitle:{fontSize:16,fontWeight:'800',color:C.white},
  muted:{fontSize:15,color:C.muted,lineHeight:23},goal:{fontSize:37,fontWeight:'900',color:C.white},
  choice:{backgroundColor:C.surface,borderRadius:16,padding:15,minHeight:48,borderWidth:1,borderColor:C.border,gap:5},
- selected:{borderColor:C.lime,backgroundColor:C.limeSoft},stepper:{backgroundColor:C.elevated,borderRadius:13,padding:12,minWidth:48,minHeight:48,alignItems:"center",justifyContent:"center"},
+ stepper:{backgroundColor:C.elevated,borderRadius:13,padding:12,minWidth:48,minHeight:48,alignItems:"center",justifyContent:"center"},
  button:{backgroundColor:C.elevated,borderWidth:1,borderColor:C.border,padding:13,borderRadius:14,alignItems:'center',justifyContent:'center',minHeight:48},
  disabled:{opacity:0.45},
  buttonText:{color:C.white,fontWeight:'900',fontSize:15},

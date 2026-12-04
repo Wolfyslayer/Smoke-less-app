@@ -1,6 +1,7 @@
+import {stageGoogleOnboarding} from '../onboardingGoogleHandoff';
 import {userMessage} from '../userMessage.cjs';
 import {useRef,useState,type Dispatch,type SetStateAction} from 'react';
-import type {Data} from '../domain';
+import type {Data,Profile} from '../domain';
 import type {Tab} from './useSessionNavigation';
 import type {LocalSessionStorage} from '../localSessionStorage';
 import * as account from '../authService';
@@ -29,14 +30,16 @@ export function useAccountFlow({sessionUser,verifyCurrentUid,data,setData,storag
 const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)return;setAccountBusy(true);try{await account.resetPassword(accountUser.email);showMessage('E-post skickad','Vi har skickat en länk för att ändra lösenordet till din kontoadress. Kontrollera även skräpposten.')}catch(error){showMessage('Kunde inte skicka mejl',userMessage(error,'Försök igen senare.'))}finally{setAccountBusy(false)}};
  const accountAction=async(action:'login'|'signup'|'reset'|'logout',origin:LoginOrigin='profile')=>{if(accountBusy)return;setAccountBusy(true);try{if(action==='logout')await account.signOut();else if(action==='reset'){if(!accountEmail.trim())throw Error('Ange din e-postadress först.');await account.resetPassword(accountEmail.trim());showMessage('E-post skickad','Om adressen finns får du instruktioner för återställning.')}else{if(!accountEmail.trim()||!accountPassword)throw Error('Fyll i e-post och lösenord.');if(action==='signup')await account.signUp(accountEmail.trim(),accountPassword);else {setLoginOrigin(origin);try{await account.signIn(accountEmail.trim(),accountPassword);}catch(error){setLoginOrigin(null);throw error;}}setAccountPassword('')}}catch(error){showMessage('Kunde inte genomföra åtgärden',userMessage(error,'Försök igen senare.'))}finally{setAccountBusy(false)}};
  const googleBusyRef=useRef(false);
- const googleAccountAction=async(webClientId:string,origin:LoginOrigin='profile')=>{
+ const googleAccountAction=async(webClientId:string,origin:LoginOrigin='profile',completedPlan?:Profile)=>{
   if(googleBusyRef.current||accountBusy||accountUser)return;
   googleBusyRef.current=true;
   setAccountBusy(true);
   setLoginOrigin(origin);
   try{
    const idToken=await requestGoogleIdToken(webClientId);
-   await account.signInWithGoogleCredential(idToken);
+   const signIn=account.signInWithGoogleCredential(idToken);
+   if(completedPlan)stageGoogleOnboarding(completedPlan,signIn.catch(()=>null));
+   await signIn;
    setAccountPassword('');
   }catch(error){
    setLoginOrigin(null);
@@ -44,11 +47,10 @@ const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)re
    if(failure.kind!=='cancelled')showMessage('Kunde inte logga in med Google',failure.message);
   }finally{googleBusyRef.current=false;setAccountBusy(false)}
  };
- const linkGoogleAction=()=>{
+ const linkGoogleAction=(password:string)=>{
   if(!accountUser||accountBusy||googleBusyRef.current)return;
-  if(!accountPassword){showMessage('Verifiera ditt konto','Ange ditt nuvarande lösenord för att koppla Google.');return;}
+  if(!password){showMessage('Verifiera ditt konto','Ange ditt nuvarande lösenord för att koppla Google.');return;}
   const uid=accountUser.uid;
-  const password=accountPassword;
   ask('Koppla Google till ditt konto?','Ditt nuvarande lösenord verifieras innan Google kopplas till samma konto. Din historik behålls. Vill du fortsätta?',()=>{
    if(googleBusyRef.current||accountBusy||accountUidRef.current!==uid)return;
    googleBusyRef.current=true;setAccountBusy(true);
@@ -56,7 +58,6 @@ const sendSignedInPasswordReset=async()=>{if(accountBusy||!accountUser?.email)re
     const token=await requestGoogleIdToken(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID??'');
     if(accountUidRef.current!==uid)throw Error('Kontot ändrades. Försök igen.');
     await account.linkGoogleToEmailAccount(token,password,uid);
-    setAccountPassword('');
     showMessage('Google är kopplat','Du kan nu logga in med Google på ditt befintliga konto. Historiken behålls.');
    }catch(error){const failure=googleSignInFailure(error);if(failure.kind!=='cancelled')showMessage('Kunde inte koppla Google',failure.message);}finally{googleBusyRef.current=false;setAccountBusy(false)}})();
   });

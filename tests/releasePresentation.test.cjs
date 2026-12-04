@@ -16,23 +16,26 @@ test('presentation never reflects SDK messages, credentials, storage keys or unk
 
 test('Android reminder channel is created only on explicit activation and before permission',async()=>{
  let adapter;const calls=[];
- const notifications={AndroidImportance:{DEFAULT:3},AndroidNotificationVisibility:{PRIVATE:0},SchedulableTriggerInputTypes:{DAILY:'daily',WEEKLY:'weekly'},setNotificationChannelAsync:async(id,value)=>calls.push(['channel',id,value]),getPermissionsAsync:async()=>{calls.push(['read']);return {granted:false}},requestPermissionsAsync:async()=>{calls.push(['request']);return {granted:true}},scheduleNotificationAsync:async value=>calls.push(['schedule',value])};
- const deps={react:{},'react-native':{Platform:{OS:'android'}},'@react-native-async-storage/async-storage':{},'expo-notifications':notifications,'../reminderService':{createReminderService:(_,n)=>{adapter=n;return {}}},'../domain/reminders':{},'../theme':{}};
+ const notifications={AndroidImportance:{DEFAULT:3,NONE:0},AndroidNotificationVisibility:{PRIVATE:0},SchedulableTriggerInputTypes:{DAILY:'daily',WEEKLY:'weekly'},getNotificationChannelAsync:async()=>null,setNotificationChannelAsync:async(id,value)=>calls.push(['channel',id,value]),getPermissionsAsync:async()=>{calls.push(['read']);return {granted:false,canAskAgain:true}},requestPermissionsAsync:async()=>{calls.push(['request']);return {granted:true}},scheduleNotificationAsync:async value=>calls.push(['schedule',value])};
+ const deps={react:{},'react-native':{Platform:{OS:'android'}},'./ui':{},'./SettingsSwitch':{},'./PreviewPushSettings':{},'../notifications/previewPushClient':{},'../notifications/dismissPreviewPush':{},'@react-native-async-storage/async-storage':{},'expo-notifications':notifications,'../reminderService':{createReminderService:(_,n)=>{adapter=n;return {}}},'../domain/reminders':{},'../theme':{}};
  const context={exports:{},require:id=>{assert(id in deps,id);return deps[id]}};
  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/components/ReminderSettings.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText,context);
  assert.equal(calls.length,0);
- assert.equal(await adapter.permission(),true);
- assert.deepEqual(calls.map(x=>x[0]),['channel','read','request']);
+ assert.equal(await adapter.permission(true),true);
+ assert.deepEqual(calls.map(x=>x[0]),['channel','channel','read','request']);
  assert.equal(calls[0][2].lockscreenVisibility,0);
- for(const weekly of [false,true])await adapter.schedule({identifier:'id',body:'En stund för dig?',hour:19,minute:0,weekly});
- for(const [,value] of calls.filter(x=>x[0]==='schedule')){assert.equal(value.trigger.channelId,'smokeless-reminders-v1');assert.equal(value.trigger.hour,19);assert.equal('timezone' in value.trigger,false);assert.doesNotMatch(value.content.body,/konto|cigarett|röksug/)}
+ assert.equal(await adapter.permission(false),false);
+ assert.equal(calls.filter(([kind])=>kind==='request').length,1);
+ for(const weekly of [false,true])await adapter.schedule({identifier:weekly?'smokeless-checkin-v2':'smokeless-risk-v2',body:'En stund för dig?',hour:19,minute:0,weekly});
+ for(const [,value] of calls.filter(x=>x[0]==='schedule')){assert.equal(value.trigger.channelId,value.identifier==='smokeless-risk-v2'?'smokeless-risk-v1':'smokeless-reminders-v1');assert.equal(value.trigger.hour,19);assert.equal('timezone' in value.trigger,false);assert.doesNotMatch(value.content.body,/konto|cigarett|röksug/)}
 });
 
 test('release presentation has no technical build instructions or raw errors in account and sync flows',()=>{
  for(const file of ['src/screens/AccountScreen.tsx','src/screens/SettingsScreen.tsx','src/components/OnboardingAuthModal.tsx'])assert.doesNotMatch(fs.readFileSync(file,'utf8'),/under utveckling|Android-build|development build/);
- for(const file of ['src/hooks/useAccountFlow.ts','src/hooks/useCloudSync.ts'])assert.doesNotMatch(fs.readFileSync(file,'utf8'),/error\.message|Firestore-lyssnare/);
+ for(const file of ['src/hooks/useAccountFlow.ts','src/hooks/useCloudSync.ts','src/hooks/useLocalSession.ts','src/hooks/useSettingsFlow.ts'])assert.doesNotMatch(fs.readFileSync(file,'utf8'),/error\.message|Firestore-lyssnare/);
  const settings=fs.readFileSync('src/screens/SettingsScreen.tsx','utf8');assert.match(settings,/appVariant==='preview'/);
  const client=fs.readFileSync('src/updates/previewUpdateClient.native.ts','utf8');assert.match(client,/appVariant!=='preview'/);
  const hook=fs.readFileSync('src/hooks/useCloudSync.ts','utf8'),view=fs.readFileSync('src/components/AppSessionView.tsx','utf8');
- assert.match(hook,/Historiken är synkroniserad/);assert.equal((view.match(/syncStatus!=='Historiken är synkroniserad'/g)||[]).length,2);
+ assert.match(hook,/Historiken är synkroniserad/);assert.equal((view.match(/syncPhase!=='synced'/g)||[]).length,2);
+ assert.doesNotMatch(view,/syncStatus\s*[!=]==/);
 });

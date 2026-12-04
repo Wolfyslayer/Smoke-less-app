@@ -19,7 +19,8 @@ export function buildDailyShareCard(input:DailyShareProgress):DailyShareCard{
 export function progressCardLayout(card:DailyShareCard,fontScale=1){
  const scale=Number.isFinite(fontScale)?Math.max(1,fontScale):1;
  const stacked=scale>1.3;
- const main=String(card.remaining);
+ const zeroGoal=card.dailyGoal===0;
+ const main=String(zeroGoal?card.todayCount:card.remaining);
  const numberSize=Math.min(64*scale,80*Math.min(scale,1.7),160/(main.length*.62));
  const titleY=22+11*scale;
  const titleLines=stacked?['DAGENS','FRAMSTEG']:['DAGENS FRAMSTEG'];
@@ -31,7 +32,7 @@ export function progressCardLayout(card:DailyShareCard,fontScale=1){
   else lines[last]+=' '+word;
  }
  return lines;};
- const lines=wrap(card.message),captionLines=wrap(card.dailyGoal===0?'målet är en rökfri dag':'kvar av dagsmålet');
+ const lines=wrap(card.message),captionLines=wrap(zeroGoal?'registrerade':'kvar av dagsmålet');
  const ringRadius=64*Math.min(scale,1.7);
  const ringY=titleY+(titleLines.length-1)*16*scale+ringRadius+22;
  const numberY=ringY+numberSize*.34;
@@ -40,5 +41,6 @@ export function progressCardLayout(card:DailyShareCard,fontScale=1){
  const statsY=captionEnd+38*scale;
  const messageY=statsY+(stacked?113:58)*scale;
  const height=messageY+Math.max(1,lines.length)*20*scale+20;
- return {width:340,height,scale,stacked,numberSize,titleY,titleLines,numberY,captionY,captionLines,ringRadius,ringY,statsY,messageY,lines};
+ if(!stacked){const compactMessageY=187;return {width:340,height:compactMessageY+Math.max(1,lines.length)*20*scale+16,scale,stacked,horizontal:true,numberSize:Math.min(44*scale,54,82/(main.length*.62)),titleY:30,titleLines,numberY:108,captionY:129,captionLines:[zeroGoal?'registrerade':'kvar'],ringRadius:54,ringY:107,statsY:86,messageY:compactMessageY,lines};}
+ return {width:340,height,scale,stacked,horizontal:false,numberSize,titleY,titleLines,numberY,captionY,captionLines,ringRadius,ringY,statsY,messageY,lines};
 }

@@ -174,8 +174,8 @@ test('Google sign-in cannot initiate account deletion or bypass the logged-in se
  assert.doesNotMatch(linking,/deleteUser|firebaseSignOut|signInWithCredential/);
 });
 test('account deletion requires an explicit release feature flag and remains disabled by default',()=>{
- const fs=require('node:fs');const ui=fs.readFileSync('src/screens/AccountScreen.tsx','utf8'),backend=fs.readFileSync('src/accountDeletionConfig.ts','utf8');
- assert.match(ui,/deletionEnabled\?<><Text/);assert.match(ui,/onPress=\{onDeleteAccount\}/);assert.match(backend,/EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED==='true'/);
+ const fs=require('node:fs');const ui=fs.readFileSync('src/screens/AccountSecurityScreen.tsx','utf8'),backend=fs.readFileSync('src/accountDeletionConfig.ts','utf8');
+ assert.match(ui,/deletionEnabled\?<>/);assert.match(ui,/onPress=\{onDelete\}/);assert.match(backend,/EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED==='true'/);
 });
 
 test('offline, missing Play services and invalid OAuth config provide safe Swedish fallback',()=>{

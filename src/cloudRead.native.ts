@@ -7,14 +7,14 @@ import {recordServerDeletion} from './cloudDeletion.native';
 import {accountDeletionRemoteEnabled} from './accountDeletionConfig';
 
 type CloudMeta = {schemaVersion: number; revision: number; deleted: boolean};
-type CloudSnapshot = {data: Data; hasTombstones: boolean};
-function unwrap(value: unknown): {payload: Record<string, unknown>; deleted: boolean} {
+type CloudSnapshot = {data: Data; hasTombstones: boolean; checkinRevisions:Map<string,number>};
+function unwrap(value: unknown): {payload: Record<string, unknown>; deleted: boolean; revision:number} {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Ogiltig molndata');
   const {schemaVersion, revision, deleted, updatedAt, ...payload} = value as Record<string, unknown>;
   if (schemaVersion !== 1 || !Number.isInteger(revision) || (revision as number) < 1 || typeof deleted !== 'boolean' || !updatedAt) {
     throw new Error('Okänt format för molndata');
   }
-  return {payload, deleted};
+  return {payload, deleted, revision:revision as number};
 }
 /** Read-only. No writes, no migration and no local storage mutation. */
 export async function readCloudSnapshot(uid: string): Promise<CloudSnapshot> {
@@ -38,11 +38,12 @@ export async function readCloudSnapshot(uid: string): Promise<CloudSnapshot> {
   const checkins=await readStage('läsa avstämningar',()=>base.collection('checkins').get());
   if (getAuth().currentUser?.uid !== uid) throw new Error('Kontot ändrades under hämtningen.');
   let hasTombstones = false;
-  const parse = <T>(items: {data: () => unknown}[], validate: (v: unknown) => v is T): T[] =>
+  const parse = <T>(items: {data: () => unknown}[], validate: (v: unknown) => v is T, observe?:(record:T,revision:number)=>void): T[] =>
     items.flatMap(item => {
-      const {payload, deleted} = unwrap(item.data());
+      const {payload, deleted, revision} = unwrap(item.data());
       if (deleted) {hasTombstones = true; return []; }
       if (!validate(payload)) throw new Error('Molndata kunde inte valideras');
+      observe?.(payload,revision);
       return [payload];
     });
   let profile: Data['profile'] = null;
@@ -54,12 +55,14 @@ export async function readCloudSnapshot(uid: string): Promise<CloudSnapshot> {
       profile = parsed.payload;
     }
   }
+  const checkinRevisions=new Map<string,number>();
   return {
+    checkinRevisions,
     data: {
       profile,
       entries: parse(entries.docs, isCloudEntry),
       cravings: parse(cravings.docs, isCloudCraving),
-      checkins: parse(checkins.docs, isCloudCheckin),
+      checkins: parse(checkins.docs,isCloudCheckin,(checkin,revision)=>checkinRevisions.set(checkin.date,revision)),
     },
     hasTombstones,
   };
